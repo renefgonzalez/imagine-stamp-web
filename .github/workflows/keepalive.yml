@@ -58,7 +58,7 @@ jobs:
         run: |
           echo "Pinging Control ProdLimpieza..."
           curl -s -o /dev/null -w "Control ProdLimpieza HTTP: %{http_code}\n" \
-            "https://aohqycweaazbjitiuuzp.supabase.co/rest/v1/productos?select=nombre&limit=1" \
+            "https://aohqycweaazbjitiuuzp.supabase.co/rest/v1/keepalive_ping?select=id&limit=1" \
             -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvaHF5Y3dlYWF6YmppdGl1dXpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk2MDA2MTcsImV4cCI6MjA5NTE3NjYxN30.Wwt_kb-shpiq1bIpq0_bURmd4FvRcCXW6qH8qbCcuRY" \
             -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvaHF5Y3dlYWF6YmppdGl1dXpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk2MDA2MTcsImV4cCI6MjA5NTE3NjYxN30.Wwt_kb-shpiq1bIpq0_bURmd4FvRcCXW6qH8qbCcuRY" \
             || echo "(Control ProdLimpieza ping completado)"
