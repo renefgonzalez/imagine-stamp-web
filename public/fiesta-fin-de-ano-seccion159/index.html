@@ -57,17 +57,45 @@
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.55;
+      opacity: 0.72;
     }
 
-    /* Canvas de confeti dorado cayendo */
-    #confetti-canvas {
+    .comet-stroke {
+      stroke-dasharray: 220 1400;
+      stroke-dashoffset: 1620;
+      animation: cometGlide 7.5s linear infinite;
+    }
+
+    .comet-stroke-2 {
+      stroke-dasharray: 160 1500;
+      stroke-dashoffset: 1660;
+      animation: cometGlide 11s linear infinite;
+      animation-delay: -4s;
+    }
+
+    @keyframes cometGlide {
+      to {
+        stroke-dashoffset: -400;
+      }
+    }
+
+    /* Canvas de cometas tenues detrás y confeti dorado adelante */
+    #comet-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 1;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
     }
 
     .page-wrap {
@@ -512,23 +540,31 @@
   </style>
 </head>
 <body>
-  <!-- Líneas doradas curvas decorativas estilo póster oficial -->
+  <!-- Líneas doradas curvas decorativas con estela de cometa tenue -->
   <svg class="gold-swirl" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="gLine" x1="0%" y1="0%" x2="100%" y2="0%">
         <stop offset="0%" stop-color="#f7dc88" stop-opacity="0" />
-        <stop offset="30%" stop-color="#f7dc88" stop-opacity="0.45" />
-        <stop offset="70%" stop-color="#d49e2a" stop-opacity="0.4" />
+        <stop offset="30%" stop-color="#f7dc88" stop-opacity="0.32" />
+        <stop offset="70%" stop-color="#d49e2a" stop-opacity="0.28" />
         <stop offset="100%" stop-color="#f7dc88" stop-opacity="0" />
       </linearGradient>
+      <linearGradient id="gComet" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#fff4cc" stop-opacity="0" />
+        <stop offset="65%" stop-color="#fae193" stop-opacity="0.75" />
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95" />
+      </linearGradient>
     </defs>
-    <path d="M-100,140 C320,20 720,280 1540,70" fill="none" stroke="url(#gLine)" stroke-width="3" />
+    <path d="M-100,140 C320,20 720,280 1540,70" fill="none" stroke="url(#gLine)" stroke-width="2.5" />
+    <path class="comet-stroke" d="M-100,140 C320,20 720,280 1540,70" fill="none" stroke="url(#gComet)" stroke-width="3.5" stroke-linecap="round" />
     <path d="M-100,190 C360,80 780,320 1540,120" fill="none" stroke="url(#gLine)" stroke-width="1.5" />
-    <path d="M-100,760 C420,620 920,880 1540,680" fill="none" stroke="url(#gLine)" stroke-width="3" />
+    <path d="M-100,760 C420,620 920,880 1540,680" fill="none" stroke="url(#gLine)" stroke-width="2.5" />
+    <path class="comet-stroke-2" d="M-100,760 C420,620 920,880 1540,680" fill="none" stroke="url(#gComet)" stroke-width="3.2" stroke-linecap="round" />
     <path d="M-100,810 C460,680 960,910 1540,730" fill="none" stroke="url(#gLine)" stroke-width="1.5" />
   </svg>
 
-  <!-- Confeti dorado cayendo -->
+  <!-- Cometas fugaces tenues en el fondo y confeti dorado cayendo por delante -->
+  <canvas id="comet-canvas"></canvas>
   <canvas id="confetti-canvas"></canvas>
 
   <main class="page-wrap">
@@ -718,7 +754,77 @@
       setInterval(updateCountdown, 1000);
     })();
 
-    // 2. Confeti dorado metálico y destellos cayendo suavemente
+    // 2. Cometas dorados tenues pasando esporádicamente por el fondo
+    (function () {
+      const cCanvas = document.getElementById("comet-canvas");
+      const cCtx = cCanvas.getContext("2d");
+      let cw = (cCanvas.width = window.innerWidth);
+      let ch = (cCanvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        cw = cCanvas.width = window.innerWidth;
+        ch = cCanvas.height = window.innerHeight;
+      });
+
+      const comets = [];
+      function spawnComet() {
+        const fromLeft = Math.random() > 0.35;
+        comets.push({
+          x: fromLeft ? -80 : cw + 80,
+          y: Math.random() * ch * 0.65,
+          vx: fromLeft ? 5.5 + Math.random() * 3.5 : -(5.5 + Math.random() * 3.5),
+          vy: 1.8 + Math.random() * 2.2,
+          len: 130 + Math.random() * 110,
+          alpha: 0.45 + Math.random() * 0.25,
+        });
+      }
+
+      // Lanzar uno al inicio y luego de vez en cuando cada ~3.5 - 6 s
+      setTimeout(spawnComet, 900);
+      setInterval(() => {
+        if (comets.length < 2) spawnComet();
+      }, 4200);
+
+      function drawComets() {
+        cCtx.clearRect(0, 0, cw, ch);
+        for (let i = comets.length - 1; i >= 0; i--) {
+          const m = comets[i];
+          m.x += m.vx;
+          m.y += m.vy;
+
+          const speed = Math.hypot(m.vx, m.vy);
+          const tx = m.x - (m.vx / speed) * m.len;
+          const ty = m.y - (m.vy / speed) * m.len;
+
+          const grad = cCtx.createLinearGradient(tx, ty, m.x, m.y);
+          grad.addColorStop(0, "rgba(250, 225, 147, 0)");
+          grad.addColorStop(0.7, `rgba(250, 225, 147, ${m.alpha * 0.45})`);
+          grad.addColorStop(1, `rgba(255, 250, 224, ${m.alpha})`);
+
+          cCtx.beginPath();
+          cCtx.moveTo(tx, ty);
+          cCtx.lineTo(m.x, m.y);
+          cCtx.strokeStyle = grad;
+          cCtx.lineWidth = 2.2;
+          cCtx.lineCap = "round";
+          cCtx.stroke();
+
+          // Destello suave en la punta
+          cCtx.beginPath();
+          cCtx.arc(m.x, m.y, 2.5, 0, Math.PI * 2);
+          cCtx.fillStyle = `rgba(255, 250, 230, ${m.alpha})`;
+          cCtx.fill();
+
+          if (m.x < -250 || m.x > cw + 250 || m.y > ch + 250) {
+            comets.splice(i, 1);
+          }
+        }
+        requestAnimationFrame(drawComets);
+      }
+      drawComets();
+    })();
+
+    // 3. Confeti dorado metálico cayendo POR DELANTE de las tarjetas (sin tapar lectura)
     (function () {
       const canvas = document.getElementById("confetti-canvas");
       const ctx = canvas.getContext("2d");
@@ -730,21 +836,21 @@
         h = canvas.height = window.innerHeight;
       });
 
-      const colors = ["#fae193", "#e0b34c", "#c8962e", "#fff4cc", "#ffffff"];
-      const count = Math.min(55, Math.max(28, Math.floor(w / 22)));
+      const colors = ["#fae193", "#e6b84c", "#ffd970", "#fff5cf", "#d49a24"];
+      const count = Math.min(46, Math.max(24, Math.floor(w / 26)));
       const pieces = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        w: 5 + Math.random() * 6,
-        h: 8 + Math.random() * 9,
+        w: 6 + Math.random() * 6,
+        h: 9 + Math.random() * 9,
         vx: -0.45 + Math.random() * 0.9,
-        vy: 0.75 + Math.random() * 1.45,
+        vy: 0.85 + Math.random() * 1.4,
         rot: Math.random() * Math.PI * 2,
         vRot: -0.03 + Math.random() * 0.06,
         flip: Math.random() * Math.PI,
         vFlip: 0.03 + Math.random() * 0.05,
         color: colors[Math.floor(Math.random() * colors.length)],
-        alpha: 0.45 + Math.random() * 0.45,
+        alpha: 0.55 + Math.random() * 0.35,
       }));
 
       function draw() {
