@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="es-MX">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Fiesta de Fin de Año 2026 | STRM Secc. 159 Tecmarketing</title>
-  <meta name="description" content="Sábado 19 de diciembre de 2026, 21:00 hrs en el Centro de Convenciones Tlatelolco. Cuenta regresiva, mensaje de fin de año y ubicación." />
+  <meta name="description"
+    content="Sábado 19 de diciembre de 2026, 21:00 hrs en el Centro de Convenciones Tlatelolco. Cuenta regresiva, mensaje de fin de año y ubicación." />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#053318" />
   <link rel="icon" type="image/png" sizes="48x48" href="./favicon-strm.png" />
@@ -15,7 +17,8 @@
   <meta property="og:locale" content="es_MX" />
   <meta property="og:url" content="https://imagineandstamp.site/fiesta-fin-de-ano-seccion159/" />
   <meta property="og:title" content="Fiesta de Fin de Año 2026 | STRM Secc. 159 Tecmarketing" />
-  <meta property="og:description" content="Sábado 19 de diciembre · 21:00 hrs · Centro de Convenciones Tlatelolco. Mira la cuenta regresiva y cómo llegar." />
+  <meta property="og:description"
+    content="Sábado 19 de diciembre · 21:00 hrs · Centro de Convenciones Tlatelolco. Mira la cuenta regresiva y cómo llegar." />
   <meta property="og:image" content="https://imagineandstamp.site/fiesta-fin-de-ano-seccion159/og-fiesta-secc159.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -24,12 +27,15 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Fiesta de Fin de Año 2026 | STRM Secc. 159 Tecmarketing" />
   <meta name="twitter:description" content="Sábado 19 de diciembre · 21:00 hrs · Centro de Convenciones Tlatelolco." />
-  <meta name="twitter:image" content="https://imagineandstamp.site/fiesta-fin-de-ano-seccion159/og-fiesta-secc159.jpg" />
+  <meta name="twitter:image"
+    content="https://imagineandstamp.site/fiesta-fin-de-ano-seccion159/og-fiesta-secc159.jpg" />
 
   <!-- Tipografías del póster oficial -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
 
   <style>
     :root {
@@ -138,8 +144,15 @@
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* Íconos SVG dorados */
@@ -641,24 +654,109 @@
       transform: scale(0.96);
     }
 
+    /* PANTALLA INTRO (PORTADA A PANTALLA COMPLETA) */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(224, 179, 76, 0.22) 0%, transparent 58%),
+        linear-gradient(170deg, #042411 0%, #073e1e 50%, #031c0d 100%);
+      transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
+    }
+
+    .intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .intro-card {
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+      padding: 36px 24px;
+      border-radius: 28px;
+      background: rgba(6, 48, 23, 0.82);
+      border: 1px solid rgba(250, 225, 147, 0.48);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(250, 225, 147, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .btn-enter {
+      margin-top: 24px;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fae193 0%, #d4a130 100%);
+      color: #062b14;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(212, 161, 48, 0.42);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-enter:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(212, 161, 48, 0.55);
+    }
+
+    .btn-enter:active {
+      transform: scale(0.98);
+    }
+
+    .intro-hint {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      opacity: 0.88;
+    }
+
+    body.intro-locked {
+      overflow: hidden;
+    }
+
     @media (max-width: 520px) {
       .glass-card {
         padding: 20px 15px;
         border-radius: 20px;
       }
+
       .countdown-grid {
         gap: 8px;
       }
+
       .cd-box {
         padding: 12px 4px;
         border-radius: 14px;
       }
+
       .btn-group {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
+
 <body>
   <!-- Líneas doradas curvas decorativas con estela de cometa tenue -->
   <svg class="gold-swirl" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
@@ -676,10 +774,12 @@
       </linearGradient>
     </defs>
     <path d="M-100,140 C320,20 720,280 1540,70" fill="none" stroke="url(#gLine)" stroke-width="2.5" />
-    <path class="comet-stroke" d="M-100,140 C320,20 720,280 1540,70" fill="none" stroke="url(#gComet)" stroke-width="3.5" stroke-linecap="round" />
+    <path class="comet-stroke" d="M-100,140 C320,20 720,280 1540,70" fill="none" stroke="url(#gComet)"
+      stroke-width="3.5" stroke-linecap="round" />
     <path d="M-100,190 C360,80 780,320 1540,120" fill="none" stroke="url(#gLine)" stroke-width="1.5" />
     <path d="M-100,760 C420,620 920,880 1540,680" fill="none" stroke="url(#gLine)" stroke-width="2.5" />
-    <path class="comet-stroke-2" d="M-100,760 C420,620 920,880 1540,680" fill="none" stroke="url(#gComet)" stroke-width="3.2" stroke-linecap="round" />
+    <path class="comet-stroke-2" d="M-100,760 C420,620 920,880 1540,680" fill="none" stroke="url(#gComet)"
+      stroke-width="3.2" stroke-linecap="round" />
     <path d="M-100,810 C460,680 960,910 1540,730" fill="none" stroke="url(#gLine)" stroke-width="1.5" />
   </svg>
 
@@ -691,7 +791,8 @@
     <!-- 1. PORTADA / HERO -->
     <section class="glass-card hero">
       <div class="logo-ring">
-        <img src="./strm-logo.webp" width="104" height="104" alt="Escudo Oficial Sindicato de Telefonistas de la República Mexicana" />
+        <img src="./strm-logo.webp" width="104" height="104"
+          alt="Escudo Oficial Sindicato de Telefonistas de la República Mexicana" />
       </div>
       <p class="kicker">Estás invitado a la</p>
       <h1 class="title-fiesta">FIESTA</h1>
@@ -712,7 +813,10 @@
     <!-- 2. CUENTA REGRESIVA EN VIVO -->
     <section class="glass-card" aria-label="Cuenta regresiva para el evento">
       <h2 class="section-heading">
-        <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
         Cuenta Regresiva
       </h2>
       <p class="cd-status-pill" id="cd-status-pill">Sábado 19 de diciembre de 2026 · 21:00 hrs</p>
@@ -740,54 +844,82 @@
     <!-- 3. UBICACIÓN, CÓMO LLEGAR Y COMPARTIR -->
     <section class="glass-card">
       <h2 class="section-heading">
-        <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
         Ubicación y Cómo Llegar
       </h2>
       <div class="address-box">
         <h3>Centro de Convenciones Tlatelolco</h3>
-        <p>Av. Manuel González No. 171, Col. San Simón Tolnahuac,<br />C.P. 06920, Alcaldía Cuauhtémoc, Ciudad de México.</p>
+        <p>Av. Manuel González No. 171, Col. San Simón Tolnahuac,<br />C.P. 06920, Alcaldía Cuauhtémoc, Ciudad de
+          México.</p>
         <div class="transit-pills">
           <span class="transit-pill">
-            <svg class="icon-gold" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/></svg>
+            <svg class="icon-gold" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="16" rx="2" />
+              <path d="M4 11h16" />
+              <path d="M12 3v8" />
+              <path d="m8 19-2 3" />
+              <path d="m18 22-2-3" />
+              <circle cx="9" cy="15" r="1" />
+              <circle cx="15" cy="15" r="1" />
+            </svg>
             Metro Tlatelolco (Línea 3)
           </span>
           <span class="transit-pill">
-            <svg class="icon-gold" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>
+            <svg class="icon-gold" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 6v6" />
+              <path d="M15 6v6" />
+              <path d="M2 12h19.6" />
+              <path
+                d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" />
+              <circle cx="7" cy="18" r="2" />
+              <path d="M9 18h5" />
+              <circle cx="16" cy="18" r="2" />
+            </svg>
             Metrobús Manuel González / Tlatelolco (L1 y L3)
           </span>
         </div>
       </div>
 
       <div class="btn-group">
-        <a
-          class="btn btn-gold"
+        <a class="btn btn-gold"
           href="https://www.google.com/maps/search/?api=1&query=Centro+de+Convenciones+Tlatelolco+Av+Manuel+Gonzalez+171+CDMX"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          target="_blank" rel="noopener noreferrer">
+          <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
           Abrir en Google Maps
         </a>
-        <a
-          class="btn btn-outline"
+        <a class="btn btn-outline"
           href="https://waze.com/ul?q=Centro%20de%20Convenciones%20Tlatelolco%20Av%20Manuel%20Gonzalez%20171%20CDMX&navigate=yes"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          target="_blank" rel="noopener noreferrer">
+          <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="3 11 22 2 13 21 11 13 3 11" />
+          </svg>
           Abrir en Waze
         </a>
-        <a
-          class="btn btn-outline"
+        <a class="btn btn-outline"
           href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Fiesta+de+Fin+de+A%C3%B1o+STRM+Secc.+159+Tecmarketing&dates=20261220T030000Z/20261220T080000Z&location=Centro+de+Convenciones+Tlatelolco,+Av.+Manuel+Gonz%C3%A1lez+171,+CDMX&details=Fiesta+de+Fin+de+A%C3%B1o+2026+-+STRM+Secci%C3%B3n+159+Tecmarketing.+No+olvides+llevar+tu+boleto+impreso+para+la+t%C3%B3mbola+de+rifa."
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          target="_blank" rel="noopener noreferrer">
+          <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
           Agendar en Calendar
         </a>
         <button type="button" class="btn btn-outline" id="btn-share">
-          <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
           <span id="btn-share-txt">Compartir invitación</span>
         </button>
       </div>
@@ -796,13 +928,22 @@
     <!-- 4. RECOMENDACIONES PARA LA GRAN NOCHE -->
     <section class="glass-card">
       <h2 class="section-heading">
-        <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
         Recuerda para esa noche
       </h2>
       <div class="tips-grid">
         <div class="tip-item">
           <div class="tip-icon-box">
-            <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+            <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+              <path d="M13 5v2" />
+              <path d="M13 17v2" />
+              <path d="M13 11v2" />
+            </svg>
           </div>
           <div>
             <h4>Tu boleto impreso</h4>
@@ -811,7 +952,13 @@
         </div>
         <div class="tip-item">
           <div class="tip-icon-box">
-            <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="20 12 20 22 4 22 4 12" />
+              <rect x="2" y="7" width="20" height="5" />
+              <line x1="12" y1="22" x2="12" y2="7" />
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+            </svg>
           </div>
           <div>
             <h4>Tómbola de rifa</h4>
@@ -820,7 +967,10 @@
         </div>
         <div class="tip-item">
           <div class="tip-icon-box">
-            <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
           </div>
           <div>
             <h4>¡Puntualidad!</h4>
@@ -833,21 +983,29 @@
     <!-- 5. MENSAJE EMOTIVO DE FIN DE AÑO -->
     <section class="glass-card message-card">
       <h2 class="section-heading">
-        <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <svg class="icon-gold" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
         Mensaje de Fin de Año
       </h2>
       <span class="quote-mark" aria-hidden="true">“</span>
       <p class="message-greeting">Estimadas compañeras y compañeros de la Sección 159 Tecmarketing:</p>
       <p class="message-text">
-        Cerramos juntos un año más de esfuerzo, compromiso y metas compartidas. Más allá del trabajo diario, lo que verdaderamente nos define y nos da fuerza es la <strong>unión, la solidaridad y los lazos de amistad</strong> que hemos construido como familia telefonista.
+        Cerramos juntos un año más de esfuerzo, compromiso y metas compartidas. Más allá del trabajo diario, lo que
+        verdaderamente nos define y nos da fuerza es la <strong>unión, la solidaridad y los lazos de amistad</strong>
+        que hemos construido como familia telefonista.
       </p>
 
       <div class="message-extra collapsed" id="msg-extra">
         <p class="message-text">
-          Esta noche es para celebrar lo que logramos hombro con hombro, agradecer por el camino recorrido y renovar con entusiasmo nuestra fraternidad rumbo al 2027. Queremos verte disfrutar, convivir, reír y fortalecer aún más nuestra unidad como Sección.
+          Esta noche es para celebrar lo que logramos hombro con hombro, agradecer por el camino recorrido y renovar con
+          entusiasmo nuestra fraternidad rumbo al 2027. Queremos verte disfrutar, convivir, reír y fortalecer aún más
+          nuestra unidad como Sección.
         </p>
         <p class="message-text" style="margin-bottom: 0;">
-          <strong>¡Gracias por ser parte fundamental de esta gran sección!</strong> Prepara tu mejor sonrisa, porque la celebración apenas comienza.
+          <strong>¡Gracias por ser parte fundamental de esta gran sección!</strong> Prepara tu mejor sonrisa, porque la
+          celebración apenas comienza.
         </p>
       </div>
 
@@ -872,10 +1030,10 @@
   </main>
 
   <!-- AUDIO DE FIESTA Y BOTÓN FLOTANTE -->
-  <audio id="bg-music" src="./fiesta-secc159.mp3" loop preload="metadata"></audio>
-  <button type="button" class="music-fab pulse" id="btn-music" aria-label="Reproducir música de fiesta">
+  <audio id="bg-music" src="./fiesta-secc159.mp3" loop preload="auto"></audio>
+  <button type="button" class="music-fab" id="btn-music" style="display:none;" aria-label="Pausar música de fiesta">
     <svg class="icon-gold" id="music-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-    <span id="music-label">Escuchar invitación</span>
+    <span id="music-label">Pausar música</span>
   </button>
 
   <script>
@@ -1106,12 +1264,13 @@
       draw();
     })();
 
-    // 6. Control de música de fiesta con locutor Secc. 159 (arranque al primer toque o botón)
+    // 6. Intro con botón "Entrar" que arranca la música y botón flotante para pausar/reanudar
     (function () {
+      const overlay = document.getElementById("intro-overlay");
+      const btnEnter = document.getElementById("btn-enter");
       const audio = document.getElementById("bg-music");
       const btn = document.getElementById("btn-music");
       const lbl = document.getElementById("music-label");
-      let userPaused = false;
 
       function setPlayingUI(isPlaying) {
         if (isPlaying) {
@@ -1120,7 +1279,7 @@
           btn.setAttribute("aria-label", "Pausar música de fiesta");
         } else {
           btn.classList.add("pulse");
-          lbl.textContent = "Escuchar invitación";
+          lbl.textContent = "Reproducir música";
           btn.setAttribute("aria-label", "Reproducir música de fiesta");
         }
       }
@@ -1134,29 +1293,23 @@
         }
       }
 
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
+      btnEnter.addEventListener("click", () => {
+        overlay.classList.add("hidden");
+        document.body.classList.remove("intro-locked");
+        btn.style.display = "inline-flex";
+        tryPlay();
+      });
+
+      btn.addEventListener("click", () => {
         if (audio.paused) {
-          userPaused = false;
           tryPlay();
         } else {
-          userPaused = true;
           audio.pause();
           setPlayingUI(false);
         }
       });
-
-      // Primer toque en la pantalla arranca la música si el navegador bloqueó el autoplay
-      function unlockOnce() {
-        if (!userPaused && audio.paused) {
-          tryPlay();
-        }
-        document.removeEventListener("touchstart", unlockOnce);
-        document.removeEventListener("click", unlockOnce);
-      }
-      document.addEventListener("touchstart", unlockOnce, { passive: true });
-      document.addEventListener("click", unlockOnce);
     })();
   </script>
 </body>
+
 </html>
