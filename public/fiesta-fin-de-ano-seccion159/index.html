@@ -35,7 +35,7 @@
     :root {
       --bg-deep: #042512;
       --bg-emerald: #073f1e;
-      --bg-card: rgba(6, 48, 23, 0.80);
+      --bg-card: rgba(6, 48, 23, 0.68);
       --gold-light: #fae193;
       --gold-mid: #e0b34c;
       --gold-dark: #a67b20;
@@ -101,7 +101,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1;
+      z-index: 9;
     }
 
     #confetti-canvas {
@@ -946,19 +946,19 @@
       function spawnComet() {
         const fromLeft = Math.random() > 0.35;
         comets.push({
-          x: fromLeft ? -80 : cw + 80,
-          y: Math.random() * ch * 0.65,
-          vx: fromLeft ? 5.5 + Math.random() * 3.5 : -(5.5 + Math.random() * 3.5),
-          vy: 1.8 + Math.random() * 2.2,
-          len: 130 + Math.random() * 110,
-          alpha: 0.45 + Math.random() * 0.25,
+          x: fromLeft ? -60 : cw + 60,
+          y: 40 + Math.random() * ch * 0.72,
+          vx: fromLeft ? 4.2 + Math.random() * 2.8 : -(4.2 + Math.random() * 2.8),
+          vy: 1.4 + Math.random() * 1.8,
+          len: Math.min(180, Math.max(95, cw * 0.35)),
+          alpha: 0.42 + Math.random() * 0.22,
         });
       }
 
-      setTimeout(spawnComet, 900);
+      setTimeout(spawnComet, 600);
       setInterval(() => {
         if (comets.length < 2) spawnComet();
-      }, 4200);
+      }, 2800);
 
       function drawComets() {
         cCtx.clearRect(0, 0, cw, ch);
@@ -973,21 +973,25 @@
 
           const grad = cCtx.createLinearGradient(tx, ty, m.x, m.y);
           grad.addColorStop(0, "rgba(250, 225, 147, 0)");
-          grad.addColorStop(0.7, `rgba(250, 225, 147, ${m.alpha * 0.45})`);
+          grad.addColorStop(0.65, `rgba(250, 225, 147, ${m.alpha * 0.5})`);
           grad.addColorStop(1, `rgba(255, 250, 224, ${m.alpha})`);
 
+          cCtx.save();
           cCtx.beginPath();
           cCtx.moveTo(tx, ty);
           cCtx.lineTo(m.x, m.y);
           cCtx.strokeStyle = grad;
-          cCtx.lineWidth = 2.2;
+          cCtx.lineWidth = 2.4;
           cCtx.lineCap = "round";
           cCtx.stroke();
 
+          cCtx.shadowColor = "rgba(250, 225, 147, 0.85)";
+          cCtx.shadowBlur = 10;
           cCtx.beginPath();
-          cCtx.arc(m.x, m.y, 2.5, 0, Math.PI * 2);
-          cCtx.fillStyle = `rgba(255, 250, 230, ${m.alpha})`;
+          cCtx.arc(m.x, m.y, 2.6, 0, Math.PI * 2);
+          cCtx.fillStyle = `rgba(255, 252, 232, ${m.alpha + 0.15})`;
           cCtx.fill();
+          cCtx.restore();
 
           if (m.x < -250 || m.x > cw + 250 || m.y > ch + 250) {
             comets.splice(i, 1);
