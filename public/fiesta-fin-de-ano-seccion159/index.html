@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Fiesta de Fin de Año 2026 | STRM Secc. 159 Tecmarketing</title>
+  <meta name="description" content="Cuenta regresiva, mensaje de fin de año y ubicación oficial de la Fiesta de Fin de Año 2026 — STRM Sección 159 Tecmarketing en Centro de Convenciones Tlatelolco." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#053318" />
+  <link rel="icon" type="image/png" href="/favicon-48.png" />
+
+  <!-- Tipografías del póster oficial -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #042512;
+      --bg-emerald: #073f1e;
+      --bg-card: rgba(6, 48, 23, 0.78);
+      --gold-light: #fae193;
+      --gold-mid: #e0b34c;
+      --gold-dark: #a67b20;
+      --gold-border: rgba(235, 193, 94, 0.38);
+      --ivory: #fbf9f2;
+      --muted: #cde3d3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ivory);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(224, 179, 76, 0.16) 0%, transparent 55%),
+        radial-gradient(circle at 85% 30%, rgba(16, 118, 57, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(224, 179, 76, 0.12) 0%, transparent 45%),
+        linear-gradient(170deg, #042411 0%, #073e1e 48%, #031c0d 100%);
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.65;
+    }
+
+    /* Ondas doradas luminosas inspiradas en el póster */
+    .gold-swirl {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    /* Canvas de confeti dorado cayendo */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Tarjetas cristalinas verde esmeralda + borde dorado */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(250, 225, 147, 0.18);
+      animation: fadeUp 0.75s ease both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding-top: 34px;
+      padding-bottom: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(250, 225, 147, 0.22) 0%, transparent 68%);
+      pointer-events: none;
+    }
+
+    .logo-ring {
+      width: 122px;
+      height: 122px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 0 3px var(--gold-mid),
+        0 0 28px rgba(224, 179, 76, 0.45);
+      position: relative;
+    }
+
+    .logo-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ivory);
+      opacity: 0.92;
+      margin-bottom: 6px;
+    }
+
+    .title-fiesta {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(2.5rem, 9vw, 4rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      background: linear-gradient(180deg, #fff1be 0%, #e4b64c 55%, #b8841f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+      margin-bottom: 2px;
+    }
+
+    .title-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3rem, 11vw, 4.8rem);
+      font-weight: 400;
+      color: #ffffff;
+      line-height: 1.05;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+    }
+
+    .date-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px 20px;
+      border-top: 1px solid rgba(250, 225, 147, 0.55);
+      border-bottom: 1px solid rgba(250, 225, 147, 0.55);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .date-banner span {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ivory);
+    }
+
+    .date-banner strong {
+      font-family: 'Cinzel', serif;
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1;
+    }
+
+    .venue-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.15rem, 4vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .committee-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(224, 179, 76, 0.14);
+      border: 1px solid rgba(224, 179, 76, 0.4);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+
+    /* CUENTA REGRESIVA */
+    .section-heading {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      text-align: center;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .cd-box {
+      background: linear-gradient(160deg, rgba(4, 34, 17, 0.92), rgba(9, 64, 32, 0.85));
+      border: 1px solid rgba(250, 225, 147, 0.42);
+      border-radius: 18px;
+      padding: 16px 8px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .cd-num {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.9rem, 6vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fff5cf 0%, #e5b74e 65%, #b5821c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cd-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .cd-live-msg {
+      display: none;
+      text-align: center;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(224, 179, 76, 0.18);
+      border: 1px solid var(--gold-mid);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    /* MENSAJE EMOTIVO */
+    .message-card {
+      position: relative;
+    }
+
+    .quote-mark {
+      font-family: 'Great Vibes', cursive;
+      font-size: 4rem;
+      line-height: 0.5;
+      color: rgba(250, 225, 147, 0.35);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .message-greeting {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+    }
+
+    .message-text {
+      font-size: 0.98rem;
+      color: #edf5ef;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .message-text strong {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .signature-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(250, 225, 147, 0.32);
+      text-align: center;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .signature-box strong {
+      color: var(--gold-light);
+      display: block;
+      font-size: 0.85rem;
+    }
+
+    /* UBICACIÓN Y CÓMO LLEGAR */
+    .address-box {
+      background: rgba(3, 27, 13, 0.68);
+      border: 1px solid rgba(250, 225, 147, 0.25);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .address-box h3 {
+      font-family: 'Cinzel', serif;
+      color: var(--gold-light);
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+    }
+
+    .address-box p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .transit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .transit-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--ivory);
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f8de8c 0%, #d4a130 100%);
+      color: #062b14;
+      box-shadow: 0 8px 22px rgba(212, 161, 48, 0.35);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(212, 161, 48, 0.45);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-light);
+      border: 1px solid var(--gold-border);
+    }
+
+    .btn-outline:hover {
+      background: rgba(250, 225, 147, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    /* TIPS DE LA NOCHE */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .tip-item {
+      background: rgba(4, 31, 15, 0.65);
+      border: 1px solid rgba(250, 225, 147, 0.22);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tip-icon {
+      font-size: 1.45rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .tip-item h4 {
+      font-size: 0.86rem;
+      color: var(--gold-light);
+      margin-bottom: 3px;
+    }
+
+    .tip-item p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* FOOTER IMAGINE & STAMP */
+    .footer-credit {
+      text-align: center;
+      padding: 18px 12px 8px;
+      font-size: 0.82rem;
+      color: rgba(235, 245, 238, 0.78);
+    }
+
+    .footer-credit a {
+      color: var(--gold-light);
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(250, 225, 147, 0.5);
+    }
+
+    .footer-credit a:hover {
+      color: #ffffff;
+    }
+
+    @media (max-width: 520px) {
+      .glass-card {
+        padding: 22px 16px;
+        border-radius: 20px;
+      }
+      .countdown-grid {
+        gap: 8px;
+      }
+      .cd-box {
+        padding: 12px 4px;
+        border-radius: 14px;
+      }
+      .btn-group {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Líneas doradas curvas decorativas estilo póster oficial -->
+  <svg class="gold-swirl" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="gLine" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#f7dc88" stop-opacity="0" />
+        <stop offset="30%" stop-color="#f7dc88" stop-opacity="0.45" />
+        <stop offset="70%" stop-color="#d49e2a" stop-opacity="0.4" />
+        <stop offset="100%" stop-color="#f7dc88" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path d="M-100,140 C320,20 720,280 1540,70" fill="none" stroke="url(#gLine)" stroke-width="3" />
+    <path d="M-100,190 C360,80 780,320 1540,120" fill="none" stroke="url(#gLine)" stroke-width="1.5" />
+    <path d="M-100,760 C420,620 920,880 1540,680" fill="none" stroke="url(#gLine)" stroke-width="3" />
+    <path d="M-100,810 C460,680 960,910 1540,730" fill="none" stroke="url(#gLine)" stroke-width="1.5" />
+  </svg>
+
+  <!-- Confeti dorado cayendo -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="page-wrap">
+    <!-- 1. PORTADA / HERO -->
+    <section class="glass-card hero">
+      <div class="logo-ring">
+        <img src="./strm-logo.png" alt="Escudo Oficial Sindicato de Telefonistas de la República Mexicana" />
+      </div>
+      <p class="kicker">Estás invitado a la</p>
+      <h1 class="title-fiesta">FIESTA</h1>
+      <div class="title-script">Fin de Año</div>
+
+      <div class="date-banner">
+        <span>Sábado</span>
+        <strong>19</strong>
+        <span>Dic 2026</span>
+        <span>•</span>
+        <span>21:00 hrs</span>
+      </div>
+
+      <h2 class="venue-title">CENTRO DE CONVENCIONES TLATELOLCO</h2>
+      <div class="committee-badge">Sección 159 • Tecmarketing</div>
+    </section>
+
+    <!-- 2. CUENTA REGRESIVA EN VIVO -->
+    <section class="glass-card" aria-label="Cuenta regresiva para el evento">
+      <h2 class="section-heading">✨ Cuenta Regresiva ✨</h2>
+      <div class="countdown-grid" id="cd-grid">
+        <div class="cd-box">
+          <div class="cd-num" id="cd-days">--</div>
+          <div class="cd-label">Días</div>
+        </div>
+        <div class="cd-box">
+          <div class="cd-num" id="cd-hours">--</div>
+          <div class="cd-label">Horas</div>
+        </div>
+        <div class="cd-box">
+          <div class="cd-num" id="cd-mins">--</div>
+          <div class="cd-label">Minutos</div>
+        </div>
+        <div class="cd-box">
+          <div class="cd-num" id="cd-secs">--</div>
+          <div class="cd-label">Segundos</div>
+        </div>
+      </div>
+      <div class="cd-live-msg" id="cd-live-msg">
+        🥂 ¡Hoy es nuestra gran noche! ¡Te esperamos en el Centro de Convenciones Tlatelolco! 🎉
+      </div>
+    </section>
+
+    <!-- 3. MENSAJE EMOTIVO DE FIN DE AÑO -->
+    <section class="glass-card message-card">
+      <h2 class="section-heading">🤝 Mensaje de Fin de Año</h2>
+      <span class="quote-mark" aria-hidden="true">“</span>
+      <p class="message-greeting">Estimadas compañeras y compañeros de la Sección 159 Tecmarketing:</p>
+      <p class="message-text">
+        Cerramos juntos un año más de esfuerzo, compromiso y metas compartidas. Más allá del trabajo diario, lo que verdaderamente nos define y nos da fuerza es la <strong>unión, la solidaridad y los lazos de amistad</strong> que hemos construido como familia telefonista.
+      </p>
+      <p class="message-text">
+        Esta noche es para celebrar lo que logramos hombro con hombro, agradecer por el camino recorrido y renovar con entusiasmo nuestra fraternidad rumbo al 2027. Queremos verte disfrutar, convivir, reír y fortalecer aún más nuestra unidad como Sección.
+      </p>
+      <p class="message-text" style="margin-bottom: 0;">
+        <strong>¡Gracias por ser parte fundamental de esta gran sección!</strong> Prepara tu mejor sonrisa, porque la celebración apenas comienza.
+      </p>
+
+      <div class="signature-box">
+        <strong>Comité Ejecutivo Nacional</strong>
+        <strong>Comité Ejecutivo Local 2024–2027</strong>
+        Secretaría de Instrucción, Organización y Deportes
+      </div>
+    </section>
+
+    <!-- 4. UBICACIÓN Y CÓMO LLEGAR -->
+    <section class="glass-card">
+      <h2 class="section-heading">📍 Ubicación y Cómo Llegar</h2>
+      <div class="address-box">
+        <h3>Centro de Convenciones Tlatelolco</h3>
+        <p>Av. Manuel González No. 171, Col. San Simón Tolnahuac,<br />C.P. 06920, Alcaldía Cuauhtémoc, Ciudad de México.</p>
+        <div class="transit-pills">
+          <span class="transit-pill">🚇 Metro Tlatelolco (Línea 3)</span>
+          <span class="transit-pill">🚌 Metrobús Manuel González / Tlatelolco (L1 y L3)</span>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <a
+          class="btn btn-gold"
+          href="https://www.google.com/maps/search/?api=1&query=Centro+de+Convenciones+Tlatelolco+Av+Manuel+Gonzalez+171+CDMX"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          📍 Abrir en Google Maps
+        </a>
+        <a
+          class="btn btn-outline"
+          href="https://waze.com/ul?q=Centro%20de%20Convenciones%20Tlatelolco%20Av%20Manuel%20Gonzalez%20171%20CDMX&navigate=yes"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          🚗 Abrir en Waze
+        </a>
+        <a
+          class="btn btn-outline btn-full"
+          href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Fiesta+de+Fin+de+A%C3%B1o+STRM+Secc.+159+Tecmarketing&dates=20261220T030000Z/20261220T080000Z&location=Centro+de+Convenciones+Tlatelolco,+Av.+Manuel+Gonz%C3%A1lez+171,+CDMX&details=Fiesta+de+Fin+de+A%C3%B1o+2026+-+STRM+Secci%C3%B3n+159+Tecmarketing.+No+olvides+llevar+tu+boleto+impreso+para+la+t%C3%B3mbola+de+rifa."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          📅 Agendar recordatorio en Google Calendar
+        </a>
+      </div>
+    </section>
+
+    <!-- 5. RECOMENDACIONES PARA LA GRAN NOCHE -->
+    <section class="glass-card">
+      <h2 class="section-heading">🎟️ Recuerda para esa noche</h2>
+      <div class="tips-grid">
+        <div class="tip-item">
+          <div class="tip-icon">🎟️</div>
+          <div>
+            <h4>Tu boleto impreso</h4>
+            <p>Preséntalo en la entrada para ubicar tu mesa y asiento asignado.</p>
+          </div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">🎁</div>
+          <div>
+            <h4>Tómbola de rifa</h4>
+            <p>En acceso se desprende el talón de tu boleto para participar en la rifa de regalos.</p>
+          </div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">🥂</div>
+          <div>
+            <h4>¡Puntualidad!</h4>
+            <p>Te esperamos desde las 21:00 hrs para disfrutar toda la velada juntos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER IMAGINE & STAMP -->
+    <footer class="footer-credit">
+      <p>
+        Página hecha por
+        <a href="https://imagineandstamp.site/" target="_blank" rel="noopener noreferrer">Imagine &amp; Stamp</a>
+        • Diseño web, menús digitales e impresiones con foil
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    // 1. Cuenta regresiva hacia Sábado 19 de Diciembre de 2026, 21:00 hrs (Hora CDMX UTC-6)
+    (function () {
+      const targetTime = new Date("2026-12-19T21:00:00-06:00").getTime();
+      const dEl = document.getElementById("cd-days");
+      const hEl = document.getElementById("cd-hours");
+      const mEl = document.getElementById("cd-mins");
+      const sEl = document.getElementById("cd-secs");
+      const grid = document.getElementById("cd-grid");
+      const liveMsg = document.getElementById("cd-live-msg");
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = targetTime - now;
+
+        if (diff <= 0) {
+          grid.style.display = "none";
+          liveMsg.style.display = "block";
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        dEl.textContent = pad(days);
+        hEl.textContent = pad(hours);
+        mEl.textContent = pad(mins);
+        sEl.textContent = pad(secs);
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    })();
+
+    // 2. Confeti dorado metálico y destellos cayendo suavemente
+    (function () {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const colors = ["#fae193", "#e0b34c", "#c8962e", "#fff4cc", "#ffffff"];
+      const count = Math.min(55, Math.max(28, Math.floor(w / 22)));
+      const pieces = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        w: 5 + Math.random() * 6,
+        h: 8 + Math.random() * 9,
+        vx: -0.45 + Math.random() * 0.9,
+        vy: 0.75 + Math.random() * 1.45,
+        rot: Math.random() * Math.PI * 2,
+        vRot: -0.03 + Math.random() * 0.06,
+        flip: Math.random() * Math.PI,
+        vFlip: 0.03 + Math.random() * 0.05,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 0.45 + Math.random() * 0.45,
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of pieces) {
+          p.x += p.vx + Math.sin(p.y * 0.01) * 0.25;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.flip += p.vFlip;
+
+          if (p.y > h + 20) {
+            p.y = -20;
+            p.x = Math.random() * w;
+          }
+          if (p.x > w + 20) p.x = -20;
+          if (p.x < -20) p.x = w + 20;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, Math.cos(p.flip));
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+    })();
+  </script>
+</body>
+</html>
