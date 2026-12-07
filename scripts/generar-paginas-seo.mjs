@@ -18,9 +18,9 @@ const SERVICIOS = [
   {
     slug: 'paginas-web',
     menu: 'Páginas web',
-    title: 'Creación de Páginas Web en CDMX para Negocios | Imagine & Stamp',
-    description: 'Diseño y creación de páginas web para negocios en CDMX y Edomex: rápidas, hechas para celular, con botón a WhatsApp y listas para aparecer en Google. Dominio y publicación incluidos.',
-    h1: 'Creación de páginas web para negocios en CDMX',
+    title: 'Creación de Páginas Web en CDMX y todo México para Negocios | Imagine & Stamp',
+    description: 'Diseño y creación de páginas web para negocios en CDMX y todo México: rápidas, hechas para celular, con botón a WhatsApp y listas para aparecer en Google. Dominio y publicación incluidos.',
+    h1: 'Creación de páginas web para negocios en CDMX y todo México',
     lead: 'Una página que carga rápido en el celular, explica lo que vendes y manda a tus clientes directo a tu WhatsApp. La diseñamos, la publicamos y te ayudamos a que aparezca en Google.',
     msg: 'Hola René, vi su página y quiero cotizar una página web para mi negocio',
     cta: 'Cotizar mi página web',
@@ -69,9 +69,9 @@ const SERVICIOS = [
   {
     slug: 'aplicaciones-para-negocios',
     menu: 'Aplicaciones para negocios',
-    title: 'Creación de Apps para Negocios en CDMX: Restaurantes, Gyms y Más | Imagine & Stamp',
-    description: 'Creamos la app de tu negocio: menú, catálogo o agenda que tus clientes abren con un QR o un link y agregan a su pantalla de inicio. Pedidos y citas directo a tu WhatsApp, sin tiendas de apps y sin comisiones. Desde $1,650 MXN.',
-    h1: 'Creación de apps para negocios, sin pasar por tiendas de apps',
+    title: 'Creación de Apps para Negocios en CDMX y todo México: Restaurantes, Gyms y Más | Imagine & Stamp',
+    description: 'Creamos la app de tu negocio en CDMX y todo México: menú, catálogo o agenda que tus clientes abren con un QR o un link y agregan a su pantalla de inicio. Pedidos y citas directo a tu WhatsApp, sin tiendas de apps y sin comisiones. Desde $1,650 MXN.',
+    h1: 'Creación de apps para negocios en todo México, sin pasar por tiendas de apps',
     lead: 'Tu negocio en el celular de tus clientes: abren tu app con un QR o un link, la agregan a su pantalla de inicio y te mandan pedidos o citas directo a tu WhatsApp. Sin pagar cuotas a Apple o Google, sin esperar aprobaciones y lista en días.',
     msg: 'Hola René, quiero una app para mi negocio',
     cta: 'Cotizar mi app',
@@ -356,14 +356,16 @@ const SERVICIOS = [
   {
     slug: 'tarjetas-digitales',
     menu: 'Tarjetas digitales',
-    title: 'Tarjetas Digitales de Presentación para Negocios en CDMX | Imagine & Stamp',
-    description: 'Tarjeta digital de presentación con tus servicios, botón de WhatsApp, llamada, ubicación en Google Maps y redes sociales. Una liga que compartes en cualquier lugar. CDMX y todo México.',
-    h1: 'Tarjetas digitales de presentación para tu negocio',
+    title: 'Tarjetas Digitales de Presentación para Negocios en CDMX y todo México | Imagine & Stamp',
+    description: 'Tarjeta digital de presentación con tus servicios, botón de WhatsApp, llamada, ubicación en Google Maps y redes sociales. Planes QR $450, Pro NFC $650 y Agenda de Citas $1,450 MXN. CDMX y todo México.',
+    h1: 'Tarjetas digitales de presentación para tu negocio en todo México',
     lead: 'Una sola liga con todo tu negocio: servicios y precios, agenda por WhatsApp, llamada directa, ubicación y redes. Se comparte por WhatsApp, Instagram o con un código QR, y nunca se acaba como las de papel.',
     msg: 'Hola René, me interesa una tarjeta digital para mi negocio',
     cta: 'Quiero mi tarjeta digital',
     og: 'og-menu-demo.jpg',
     serviceType: 'Tarjeta digital de presentación',
+    price: '450',
+    precioTexto: 'Desde $450 MXN, un solo pago',
     hero: {
       src: '/img-servicios/tarjeta-barberia.webp',
       alt: 'Tarjeta digital interactiva de Gentleman\'s Cut con servicios y reserva de citas por WhatsApp',
@@ -376,6 +378,44 @@ const SERVICIOS = [
       ['Todo en un toque', 'Llamada, WhatsApp, Google Maps, Instagram y tus servicios con precio.'],
       ['Fácil de compartir', 'Por WhatsApp, en tu bio de Instagram o con un código QR que muestras desde el celular.'],
       ['Lista para agendar', 'Tus clientes eligen servicio y fecha y te escriben con los datos listos.'],
+    ],
+    planes: [
+      {
+        nombre: 'QR Básica',
+        precio: '$450 MXN',
+        subtitulo: 'Un solo pago · 100% digital',
+        items: [
+          'Liga personalizada con tu logo y colores',
+          'Botones a WhatsApp, llamada, Maps y redes',
+          'Lista de servicios y precios',
+          'Código QR en alta resolución para compartir',
+        ],
+        destacado: false,
+      },
+      {
+        nombre: 'Pro NFC Física',
+        precio: '$650 MXN',
+        subtitulo: 'Un solo pago (+ envío fuera de CDMX)',
+        items: [
+          'Todo lo de la Tarjeta QR Básica',
+          'Tarjeta física con chip NFC lista para acercar',
+          'Código QR impreso de respaldo',
+          'Envío a cualquier estado de México',
+        ],
+        destacado: false,
+      },
+      {
+        nombre: 'Con Agenda de Citas',
+        precio: '$1,450 MXN',
+        subtitulo: 'Un solo pago · Más vendida',
+        items: [
+          'Todo lo de la Tarjeta Digital',
+          'Selector de servicio, día y horario',
+          'Confirmación ordenada directo a tu WhatsApp',
+          'Sin mensualidades ni comisiones por cita',
+        ],
+        destacado: true,
+      },
     ],
     secciones: [
       ['Qué puede llevar tu tarjeta digital', [
@@ -401,6 +441,156 @@ const SERVICIOS = [
       ['¿Puedo cambiar mi teléfono o dirección después?', 'Sí, la liga sigue siendo la misma y los datos se actualizan sin reimprimir nada.'],
       ['¿Cómo se la doy a alguien en persona?', 'Le muestras el código QR de tu tarjeta en tu celular para que lo escanee con su cámara, o se la mandas por WhatsApp.'],
       ['¿Cuánto tardan en entregarla?', 'Normalmente de 24 a 48 horas una vez que nos mandas tus datos y fotos.'],
+    ],
+  },
+  {
+    slug: 'punto-de-venta',
+    menu: 'Punto de venta',
+    title: 'Punto de Venta (POS) Web para Negocios y Restaurantes en México | Imagine & Stamp',
+    description: 'Sistema de punto de venta (POS) web a la medida para restaurantes, taquerías y comercios en CDMX y todo México: comandas, tickets 80mm, control de inventario y pedidos a WhatsApp sin rentas mensuales. Cotización según tu negocio.',
+    h1: 'Punto de venta web para tu negocio en México, sin rentas mensuales',
+    lead: 'Cobra, registra pedidos, imprime tickets de 80mm y controla tus productos desde cualquier computadora, tablet o celular. Hecho a la medida de tu operación, con cotización según tu negocio y sin rentas por caja.',
+    msg: 'Hola René, quiero cotizar un punto de venta (POS) para mi negocio',
+    cta: 'Cotizar mi punto de venta',
+    og: 'og-menu-demo.jpg',
+    serviceType: 'Sistema de punto de venta (POS) web',
+    hero: {
+      src: '/img-servicios/takeros.webp',
+      alt: 'Sistema de punto de venta y pedidos web para taquerías y restaurantes con impresión de ticket',
+      tipo: 'celular',
+      width: 390,
+      height: 844,
+    },
+    beneficios: [
+      ['Sin rentas mensuales', 'Olvídate de pagar licencias caras cada mes por cada caja o sucursal. Cotizamos según lo que necesita tu negocio.'],
+      ['Funciona en cualquier equipo', 'Corre en tu navegador desde computadora, tablet o celular, sin instalaciones pesadas.'],
+      ['Impresión de ticket 80mm', 'Compatible con impresoras térmicas de mostrador para comandas de cocina y tickets de cliente.'],
+      ['Conectado a tu menú QR', 'Los pedidos que hacen tus clientes desde su mesa o por WhatsApp entran directo a tu historial de ventas.'],
+    ],
+    secciones: [
+      ['Qué puede incluir tu punto de venta', [
+        'Toma rápida de pedidos en mostrador, para llevar o a domicilio.',
+        'Impresión de ticket térmico de 80mm y resumen de comanda.',
+        'Panel de inventario para activar o marcar agotados en segundos.',
+        'Historial de pedidos del día y corte básico de caja.',
+        'Integración opcional con tu menú digital QR con pedidos por WhatsApp.',
+      ]],
+      ['Para qué negocios lo adaptamos', [
+        'Taquerías, hamburgueserías, pizzerías, cafeterías y cocinas económicas.',
+        'Tiendas, distribuidoras y negocios de mostrador que quieren agilizar cobros.',
+        'Negocios con múltiples opciones por producto (tamaños, ingredientes, extras).',
+      ]],
+    ],
+    demos: [
+      ['Takero\'s CDMX · menú + panel e impresión 80mm', 'https://takeros-cdmx.imagineandstamp.site', '/img-servicios/takeros.webp'],
+      ['Candymar · pedidos ordenados', 'https://candymar.imagineandstamp.site', '/img-servicios/candymar.webp'],
+    ],
+    faqs: [
+      ['¿Cuánto cuesta el punto de venta?', 'Se cotiza según tu negocio y las funciones que necesites (solo pedidos e impresión, inventario, o sucursales). Escríbenos por WhatsApp y te damos una propuesta clara.'],
+      ['¿Necesito comprar equipo especial?', 'No. Funciona en cualquier laptop, PC, tablet o celular con internet, y se conecta con impresoras térmicas estándar de 80mm.'],
+      ['¿Cobran mensualidad por usar el sistema?', 'El desarrollo es por cotización según tu negocio, sin comisiones por venta ni rentas obligatorias por usuario.'],
+      ['¿Atienden negocios fuera de CDMX?', 'Sí. Configuramos y entregamos el sistema a distancia en cualquier estado de la República Mexicana.'],
+    ],
+  },
+  {
+    slug: 'agenda-de-citas',
+    menu: 'Agenda de citas',
+    title: 'Agenda de Citas Online por WhatsApp para Negocios en México | Imagine & Stamp',
+    description: 'Agenda de citas online conectada a WhatsApp para consultorios, barberías, estéticas, veterinarias y servicios en CDMX y todo México. Tus clientes eligen servicio, día y horario. $1,450 MXN, un solo pago.',
+    h1: 'Agenda de citas por WhatsApp para tu negocio en todo México',
+    lead: 'Deja de perder citas por contestar tarde o intercambiar 10 mensajes. Tus clientes ven tus servicios, eligen día y horario, y te mandan la solicitud ordenada directo a tu WhatsApp. Un solo pago de $1,450 MXN.',
+    msg: 'Hola René, quiero una agenda de citas por WhatsApp para mi negocio',
+    cta: 'Quiero mi agenda de citas',
+    og: 'og-dental.jpg',
+    serviceType: 'Sistema de agenda de citas por WhatsApp',
+    price: '1450',
+    precioTexto: 'Un solo pago de $1,450 MXN',
+    hero: {
+      src: '/img-servicios/consultorio-dental.webp',
+      alt: 'Agenda de citas online conectada a WhatsApp en celular',
+      tipo: 'celular',
+      width: 390,
+      height: 844,
+    },
+    beneficios: [
+      ['Citas en 30 segundos', 'El cliente elige servicio, día y hora sin descargar apps ni crear cuentas.'],
+      ['Directo a tu WhatsApp', 'Recibes el resumen ordenado para confirmar con un toque y sin intermediarios.'],
+      ['Cero mensualidades', 'Pagas $1,450 MXN una sola vez, sin comisiones por cada cita agendada.'],
+      ['Funciona en todo México', 'Conecta tu liga en Instagram, Facebook, Google Maps y tarjetas QR.'],
+    ],
+    secciones: [
+      ['Qué incluye tu agenda de citas', [
+        'Catálogo de servicios o tratamientos con duración y precio visible.',
+        'Selector visual de días y horarios de atención.',
+        'Botón de Google Maps, llamada directa y redes sociales.',
+        'Aviso de privacidad y código QR para tu recepción o mostrador.',
+      ]],
+      ['Negocios que más la aprovechan', [
+        'Consultorios dentales, médicos, psicólogos, nutriólogos y fisioterapeutas.',
+        'Barberías, estéticas, salones de uñas, pestañas y spas.',
+        'Clínicas veterinarias, entrenadores, talleres y servicios a domicilio.',
+      ]],
+    ],
+    demos: [
+      ['Sonrisa Clara · consultorio dental', '/#/consultorio-dental', '/img-servicios/consultorio-dental.webp'],
+      ['Barbería Gentleman\'s Cut', '/#/tarjeta-barberia', '/img-servicios/tarjeta-barberia.webp'],
+      ['Salón de uñas y belleza', '/app-citas-salon-de-unas/', '/img-servicios/salon-unas.webp'],
+      ['Veterinaria Vita Vet', '/#/tarjeta-veterinaria', '/img-servicios/tarjeta-veterinaria.webp'],
+    ],
+    faqs: [
+      ['¿Cuánto cuesta la agenda de citas?', 'Un solo pago de $1,450 MXN conectada a tu WhatsApp. Si requieres bloqueo automático de horarios con base de datos, se cotiza aparte según tu negocio.'],
+      ['¿Se confirma en automático o yo autorizo?', 'En la versión a WhatsApp tú recibes la solicitud ordenada y confirmas la disponibilidad al instante, evitando empalmes.'],
+      ['¿Sirve si tengo varios especialistas o servicios?', 'Sí, podemos mostrar tus diferentes áreas, especialistas y horarios en la misma liga.'],
+      ['¿En cuánto tiempo la entregan?', 'De 2 a 4 días hábiles después de recibir tus servicios, precios y horarios.'],
+    ],
+  },
+  {
+    slug: 'videos-para-negocios',
+    menu: 'Videos para negocios',
+    title: 'Videos y Reels con IA para Negocios y Empresas en México | Imagine & Stamp',
+    description: 'Producción de videos cortos, reels y anuncios con Inteligencia Artificial para negocios en CDMX y todo México: avatares, muestra de producto y llamado directo a WhatsApp. Cotización según tu negocio.',
+    h1: 'Videos y reels para negocios en todo México que atraen clientes a WhatsApp',
+    lead: 'Convierte tu producto, local o servicio en videos verticales listos para Reels, TikTok, Shorts y anuncios. Mostramos cómo funciona lo que vendes con guion claro y llamado directo a tu WhatsApp, cotizado según tu negocio.',
+    msg: 'Hola René, quiero cotizar videos para mi negocio',
+    cta: 'Cotizar mis videos',
+    og: 'og-video-demo.jpg',
+    serviceType: 'Producción de videos comerciales y reels con IA',
+    hero: {
+      src: '/img-servicios/videoinvitaciones.webp',
+      alt: 'Producción de videos verticales y reels comerciales con IA para negocios',
+      tipo: 'celular',
+      width: 390,
+      height: 844,
+    },
+    beneficios: [
+      ['Pensados para vender', 'Cada video lleva gancho inicial en los primeros 3 segundos, demostración clara y llamado a WhatsApp.'],
+      ['Listos para todas tus redes', 'Entregados en formato vertical HD 9:16 para Instagram Reels, Facebook, TikTok y YouTube Shorts.'],
+      ['Sin grabaciones complicadas', 'Usamos tus fotos, capturas de tu sistema/menú o avatares con IA para producir rápido y a distancia.'],
+      ['Cotización a tu medida', 'Desde un video promocional suelto hasta paquetes mensuales según el ritmo de tu negocio.'],
+    ],
+    secciones: [
+      ['Qué tipos de videos producimos', [
+        'Reels demostrativos de producto, menú digital, página web o servicio local.',
+        'Videos comerciales con presentador o mascota de marca generada con IA.',
+        'Anuncios cortos enfocados en mensajes directos a WhatsApp.',
+        'Piezas de temporada y promociones listas para publicar.',
+      ]],
+      ['Cómo trabajamos a distancia en todo México', [
+        '1. Nos cuentas qué vendes y qué quieres lograr por WhatsApp.',
+        '2. Te cotizamos según la duración, estilo y cantidad de videos.',
+        '3. Armamos guion, voz en español mexicano, subtítulos y edición final.',
+        '4. Recibes tu video listo para subir a tus redes o pautar.',
+      ]],
+    ],
+    demos: [
+      ['Ejemplos de videos 3D y comerciales', '/#/demo-video', '/img-servicios/videoinvitaciones.webp'],
+      ['Video invitaciones y animación', '/#/videoinvitaciones', '/img-servicios/invitaciones.webp'],
+    ],
+    faqs: [
+      ['¿Cuánto cuesta un video para mi negocio?', 'Se cotiza según tu negocio, la duración y si es un video individual o paquete mensual. Escríbenos por WhatsApp y te cotizamos rápido.'],
+      ['¿Necesito enviar video grabado por mí?', 'No es obligatorio. Podemos trabajar con fotos de tu negocio, capturas de pantalla o escenas generadas con IA.'],
+      ['¿Incluyen voz y subtítulos?', 'Sí, entregamos el video con locución natural en español mexicano, música, efectos y subtítulos legibles en celular.'],
+      ['¿Los videos sirven para campañas de Meta o TikTok?', 'Sí, cuidamos tiempos, formato vertical y llamado a la acción para que funcionen tanto en orgánico como en anuncios.'],
     ],
   },
 ];
@@ -979,6 +1169,92 @@ const ESPECIALIDADES = [
       ['¿Ustedes incluyen dominio y publicación?', 'Sí, podemos registrar el dominio a tu nombre, configurar certificado HTTPS y dejar todo conectado a tu WhatsApp.'],
     ],
   },
+  {
+    slug: 'punto-de-venta-para-restaurantes',
+    padre: 'punto-de-venta',
+    menu: 'Punto de venta para restaurantes',
+    title: 'Punto de Venta para Restaurantes y Taquerías sin Renta Mensual | Imagine & Stamp',
+    description: 'Punto de venta web para restaurantes, taquerías, pizzerías y cafeterías en CDMX y todo México: comandas, ticket térmico 80mm, menú QR integrado y pedidos a WhatsApp. Cotización según tu negocio.',
+    h1: 'Punto de venta para restaurantes y taquerías, sin rentas mensuales',
+    lead: 'Toma pedidos en mostrador, imprime comandas y tickets de 80mm y conecta tu menú QR para mesa y domicilio en un solo sistema. Cotizado según tu restaurante, sin cuotas mensuales por caja.',
+    msg: 'Hola René, tengo un restaurante y quiero cotizar un punto de venta',
+    cta: 'Cotizar punto de venta',
+    og: 'og-menu-demo.jpg',
+    serviceType: 'Punto de venta web para restaurantes',
+    hero: {
+      src: '/img-servicios/takeros.webp',
+      alt: 'Punto de venta y pedidos para restaurantes y taquerías con ticket 80mm',
+      tipo: 'celular',
+      width: 390,
+      height: 844,
+    },
+    beneficios: [
+      ['Comandas y ticket 80mm', 'Imprime el pedido directo en cocina o barra desde tu impresora térmica estándar.'],
+      ['Menú QR integrado', 'El cliente pide desde su mesa o por WhatsApp y el pedido llega ordenado a tu panel.'],
+      ['Prendido/apagado al instante', 'Marca platillos o ingredientes agotados en un toque desde tu celular o tablet.'],
+      ['Cero comisiones por venta', 'No pagas porcentajes ni rentas mensuales obligatorias por usar tu propio sistema.'],
+    ],
+    secciones: [
+      ['Ideal para la operación diaria', [
+        'Tacos, tortas, pizzas, hamburguesas, mariscos y cafeterías con modificadores y extras.',
+        'Separación clara de pedidos para comer aquí, recoger o envío a domicilio.',
+        'Cálculo automático de total y cambio cuando el cliente paga en efectivo.',
+        'Historial de ventas del día para revisar tu cierre sin libretas.',
+      ]],
+    ],
+    demos: [
+      ['Takero\'s CDMX · menú + panel y ticket 80mm', 'https://takeros-cdmx.imagineandstamp.site', '/img-servicios/takeros.webp'],
+      ['Candymar · mariscos', 'https://candymar.imagineandstamp.site', '/img-servicios/candymar.webp'],
+    ],
+    faqs: [
+      ['¿Cuánto cuesta el punto de venta para mi restaurante?', 'Se cotiza según tu negocio, cantidad de productos y si requieres impresión de tickets y panel de pedidos. Escríbenos por WhatsApp y te armamos la propuesta.'],
+      ['¿Funciona con impresoras térmicas de 80mm?', 'Sí, genera el formato listo para impresoras térmicas estándar de 80mm desde tu navegador.'],
+      ['¿Lo instalan aunque mi restaurante no esté en CDMX?', 'Sí, configuramos tu sistema y capacitamos a tu equipo a distancia en cualquier parte de México.'],
+    ],
+  },
+  {
+    slug: 'pagina-web-para-abogados',
+    padre: 'paginas-web',
+    menu: 'Página web para abogados',
+    title: 'Página Web para Abogados y Despachos Jurídicos en México | Imagine & Stamp',
+    description: 'Diseño de páginas web profesionales para abogados, notarías y despachos jurídicos en CDMX y todo México: áreas de práctica claras, correo con dominio propio y contacto directo a WhatsApp.',
+    h1: 'Página web para abogados y despachos jurídicos en todo México',
+    lead: 'Transmite seriedad desde el primer clic: muestra tus áreas de especialidad, cédula, ubicación, preguntas frecuentes y recibe solicitudes de asesoría directo en tu WhatsApp. Lista para aparecer en Google.',
+    msg: 'Hola René, soy abogado / despacho y quiero cotizar una página web',
+    cta: 'Cotizar página para despacho',
+    og: 'og-menu-demo.jpg',
+    serviceType: 'Diseño de páginas web para abogados y despachos jurídicos',
+    hero: {
+      src: '/img-servicios/vicma-laser-desktop.webp',
+      alt: 'Diseño web profesional para servicios y despachos en computadora y celular',
+      tipo: 'foto',
+      width: 900,
+      height: 526,
+    },
+    beneficios: [
+      ['Presencia que da confianza', 'Un cliente con un asunto legal busca seriedad antes de llamar. Tu web proyecta respaldo profesional.'],
+      ['Áreas de práctica claras', 'Derecho familiar, mercantil, laboral, penal o corporativo explicados sin tecnicismos confusos.'],
+      ['Correo con tu dominio', 'Proyecta autoridad usando contacto@tudespacho.com en lugar de correos genéricos.'],
+      ['Consultas directo a WhatsApp', 'Botones estratégicos y agenda opcional para filtrar el motivo de la consulta desde el inicio.'],
+    ],
+    secciones: [
+      ['Qué incluye la página de tu despacho', [
+        'Sección de áreas de especialidad jurídica y casos que atiendes.',
+        'Perfil del titular o socios, experiencia y cobertura (CDMX, estado o todo México).',
+        'Integración con Google Maps, aviso de privacidad y botón directo a WhatsApp.',
+        'Optimización SEO para búsquedas locales y nacionales en Google.',
+      ]],
+    ],
+    demos: [
+      ['Vicma Laser · sitio corporativo', '/#/vicma-laser', '/img-servicios/vicma-laser.webp'],
+      ['Agenda de citas para servicios', '/agenda-de-citas/', '/img-servicios/consultorio-dental.webp'],
+    ],
+    faqs: [
+      ['¿Cuánto cuesta una página web para despacho de abogados?', 'Se cotiza según el número de secciones y si deseas agregar agenda de citas o páginas por especialidad. Escríbenos por WhatsApp para cotizar sin compromiso.'],
+      ['¿Puedo incluir varios abogados o sucursales?', 'Sí, podemos mostrar el directorio de socios, especialidades y ubicaciones de atención.'],
+      ['¿Incluye dominio y publicación?', 'Sí, te ayudamos a registrar tu dominio .com o .mx a tu nombre y dejamos todo publicado.'],
+    ],
+  },
 ];
 
 const css = `
@@ -1371,7 +1647,7 @@ ${otros.map((o) => `      <a href="/${o.slug}/">${o.menu}</a>`).join('\n')}
 <footer><div class="wrap cols">
   <div>
     <p class="brand" style="margin-bottom:8px">Imagine <span>&amp;</span> Stamp</p>
-    <p>Agencia digital en CDMX. Menús digitales, invitaciones, páginas web y tarjetas digitales para negocios que quieren vender por WhatsApp.</p>
+    <p>Agencia digital en CDMX con atención a distancia en todo México. Páginas web, punto de venta, agenda de citas, menús digitales, videos e invitaciones para vender por WhatsApp.</p>
   </div>
   <div>
     <p style="font-weight:700;color:var(--navy);margin-bottom:8px">Servicios</p>
@@ -1381,7 +1657,7 @@ ${SERVICIOS.map((o) => `    <p><a href="/${o.slug}/">${o.menu}</a></p>`).join('\
     <p style="font-weight:700;color:var(--navy);margin-bottom:8px">Contacto</p>
     <p><a href="${wa(s.msg)}">WhatsApp: 56 5046 9993</a></p>
     <p>imagineandstamp@gmail.com</p>
-    <p>CDMX · Iztapalapa</p>
+    <p>CDMX · Atención en todo México</p>
   </div>
 </div></footer>
 
@@ -1443,9 +1719,11 @@ ${ESPECIALIDADES.map((s) => `- [${s.h1}](${SITE}/${s.slug}/): ${s.description}`)
 ## Precios publicados
 
 - Menú digital QR con carrito y pedidos por WhatsApp: $1,650 MXN, un solo pago.
+- Agenda de citas por WhatsApp: $1,450 MXN, un solo pago.
+- Tarjetas digitales: QR básica $450 MXN · Pro NFC física $650 MXN (+ envío fuera de CDMX/Edomex) · Con Agenda de Citas $1,450 MXN.
 - Apps para negocios (app web): Básico desde $1,650 MXN; Profesional con panel de administración desde $3,490 MXN; a la medida por cotización.
 - Invitación digital interactiva: $99 MXN. Video animado: $399 MXN. Historia cinemática: $499 MXN. Protagonista 3D con canción: $699 MXN.
-- Páginas web, tarjetas digitales y hosting: cotización por WhatsApp.
+- Páginas web, punto de venta (POS), videos para negocios y hosting: cotización por WhatsApp según el negocio.
 
 ## Ejemplos en vivo
 
