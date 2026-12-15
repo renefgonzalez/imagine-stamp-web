@@ -448,12 +448,12 @@ export default function DemoTaqueriaMenu() {
                           <p className="text-xs text-black/40">${item.price} c/u</p>
                           <div className="flex items-center gap-2 mt-1">
                             <button
-                              onClick={() => useCartStore.getState().updateQuantity(item.id, Math.max(0, item.quantity - 1))}
+                              onClick={() => item.quantity <= 1 ? useCartStore.getState().removeFromCart(item.id) : useCartStore.getState().updateQuantity(item.id, -1)}
                               className="w-7 h-7 rounded-full border border-black/10 flex items-center justify-center"
                             ><Minus size={12} /></button>
                             <span className="text-sm font-bold">{item.quantity}</span>
                             <button
-                              onClick={() => useCartStore.getState().updateQuantity(item.id, item.quantity + 1)}
+                              onClick={() => useCartStore.getState().updateQuantity(item.id, 1)}
                               className="w-7 h-7 rounded-full border border-black/10 flex items-center justify-center"
                             ><Plus size={12} /></button>
                           </div>

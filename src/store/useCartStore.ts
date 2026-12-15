@@ -7,6 +7,7 @@ export interface CartItem {
   name: string;
   price: number;
   quantity: number;
+  image?: string;
 }
 
 export interface CustomerInfo {
@@ -26,6 +27,8 @@ interface CartState {
   // Estado
   cart: CartItem[];
   isCartOpen: boolean;
+  isOpen: boolean;
+  cartTotal: number;
   cartStep: 'cart' | 'details';
   cartToast: { name: string } | null;
   customerInfo: CustomerInfo;
@@ -52,6 +55,8 @@ interface CartState {
 export const useCartStore = create<CartState>((set, get) => ({
   cart: [],
   isCartOpen: false,
+  isOpen: false,
+  cartTotal: 0,
   cartStep: 'cart',
   cartToast: null,
   customerInfo: { name: '', phone: '', city: '', notes: '', paymentMethod: 'Efectivo', deliveryMethod: 'domicilio', address: '', suburb: '', crossStreets: '', references: '' },
@@ -63,15 +68,14 @@ export const useCartStore = create<CartState>((set, get) => ({
   addToCart: (product: Product) => {
     set((state) => {
       const existing = state.cart.find(item => String(item.id) === String(product.id));
-      if (existing) {
-        return {
-          cart: state.cart.map(item => 
+      const nextCart = existing
+        ? state.cart.map(item =>
             String(item.id) === String(product.id) ? { ...item, quantity: item.quantity + 1 } : item
           )
-        };
-      }
+        : [...state.cart, { id: product.id, name: product.name, price: product.price, quantity: 1, image: (product as unknown as { image?: string }).image }];
       return {
-        cart: [...state.cart, { id: product.id, name: product.name, price: product.price, quantity: 1 }]
+        cart: nextCart,
+        cartTotal: nextCart.reduce((acc, item) => acc + item.price * item.quantity, 0),
       };
     });
     
@@ -93,23 +97,31 @@ export const useCartStore = create<CartState>((set, get) => ({
   },
 
   updateQuantity: (id: string | number, delta: number) => {
-    set((state) => ({
-      cart: state.cart.map(item => 
+    set((state) => {
+      const nextCart = state.cart.map(item => 
         String(item.id) === String(id) ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item
-      )
-    }));
+      );
+      return {
+        cart: nextCart,
+        cartTotal: nextCart.reduce((acc, item) => acc + item.price * item.quantity, 0),
+      };
+    });
   },
 
   removeFromCart: (id: string | number) => {
-    set((state) => ({
-      cart: state.cart.filter(item => String(item.id) !== String(id))
-    }));
+    set((state) => {
+      const nextCart = state.cart.filter(item => String(item.id) !== String(id));
+      return {
+        cart: nextCart,
+        cartTotal: nextCart.reduce((acc, item) => acc + item.price * item.quantity, 0),
+      };
+    });
   },
 
-  clearCart: () => set({ cart: [] }),
+  clearCart: () => set({ cart: [], cartTotal: 0 }),
 
-  openCart: () => set({ cartStep: 'cart', isCartOpen: true }),
-  closeCart: () => set({ isCartOpen: false }),
+  openCart: () => set({ cartStep: 'cart', isCartOpen: true, isOpen: true }),
+  closeCart: () => set({ isCartOpen: false, isOpen: false }),
   setCartStep: (step) => set({ cartStep: step }),
   setCartToast: (toast) => set({ cartToast: toast }),
   
