@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect, useRef, ErrorInfo, ReactNode, Component, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useRef, ErrorInfo, ReactNode, Component, Suspense } from 'react';
 import { supabase } from './lib/supabase';
 import { 
   Search, Heart, Plus, Sparkles, X, ShoppingBag,
@@ -38,6 +38,7 @@ const ConsultorioDental = React.lazy(() => import('./modules/consultorio-dental/
 const ElPaisaDelValleMenu = React.lazy(() => import('./modules/el-paisa-del-valle/pages/ElPaisaDelValleMenu'));
 const DemoTaqueriaMenu = React.lazy(() => import('./modules/demo-taqueria/pages/DemoTaqueriaMenu'));
 const DemoAntojitosMenu = React.lazy(() => import('./modules/demo-antojitos/pages/DemoAntojitosMenu'));
+const GustavoBazCoordinacion = React.lazy(() => import('./modules/gustavo-baz-coordinacion/pages/GustavoBazCoordinacion'));
 
 import { GlobalFooter } from './components/common/GlobalFooter';
 import { useCartStore } from './store/useCartStore';
@@ -525,6 +526,10 @@ export default function App() {
         <Route path="/elpaisadelvalle" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#12100E]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF5E00]" /></div>}><ElPaisaDelValleMenu /></Suspense></ErrorBoundary>} />
         <Route path="/el-paisa" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#12100E]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF5E00]" /></div>}><ElPaisaDelValleMenu /></Suspense></ErrorBoundary>} />
         <Route path="/elpaisa" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#12100E]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF5E00]" /></div>}><ElPaisaDelValleMenu /></Suspense></ErrorBoundary>} />
+
+        <Route path="/gustavobazcoordinacion" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F4F6F9]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900" /></div>}><GustavoBazCoordinacion /></Suspense></ErrorBoundary>} />
+        <Route path="/gustavobazcordinacion" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F4F6F9]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900" /></div>}><GustavoBazCoordinacion /></Suspense></ErrorBoundary>} />
+        <Route path="/gustavo-baz-coordinacion" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F4F6F9]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900" /></div>}><GustavoBazCoordinacion /></Suspense></ErrorBoundary>} />
 
         <Route path="/admin" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div>}><AdminPanel /></Suspense></ErrorBoundary>} />
         {/* Fallback universal: previene cualquier pantalla en blanco */}
