@@ -34,6 +34,9 @@ export const clientConfig = {
     textMuted: '#71717a', // zinc-500
   },
 
+  // Horarios disponibles en el agendador rápido por WhatsApp
+  timeSlots: ['11:00', '12:30', '14:00', '16:00', '17:30', '19:00'],
+
   // Servicios de barbería/estética detallados (para modal individual y agendador CRO)
   services: [
     {

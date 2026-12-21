@@ -532,9 +532,9 @@ const SERVICIOS = [
       ]],
     ],
     demos: [
-      ['Sonrisa Clara · consultorio dental', '/#/consultorio-dental', '/img-servicios/consultorio-dental.webp'],
-      ['Barbería Gentleman\'s Cut', '/#/tarjeta-barberia', '/img-servicios/tarjeta-barberia.webp'],
+      ['Barbería Gentleman\'s Cut', '/demo-barberia/', '/img-servicios/tarjeta-barberia.webp'],
       ['Salón de uñas y belleza', '/app-citas-salon-de-unas/', '/img-servicios/salon-unas.webp'],
+      ['Sonrisa Clara · consultorio dental', '/agenda-citas-consultorio-dental/', '/img-servicios/consultorio-dental.webp'],
       ['Veterinaria Vita Vet', '/#/tarjeta-veterinaria', '/img-servicios/tarjeta-veterinaria.webp'],
     ],
     faqs: [
