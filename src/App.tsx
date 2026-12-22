@@ -39,6 +39,9 @@ const ElPaisaDelValleMenu = React.lazy(() => import('./modules/el-paisa-del-vall
 const DemoTaqueriaMenu = React.lazy(() => import('./modules/demo-taqueria/pages/DemoTaqueriaMenu'));
 const DemoAntojitosMenu = React.lazy(() => import('./modules/demo-antojitos/pages/DemoAntojitosMenu'));
 const GustavoBazCoordinacion = React.lazy(() => import('./modules/gustavo-baz-coordinacion/pages/GustavoBazCoordinacion'));
+const CodigoAmbarCatalog = React.lazy(() => import('./modules/codigo-ambar/pages/CodigoAmbarCatalog'));
+const CodigoAmbarAdminMock = React.lazy(() => import('./modules/codigo-ambar/pages/CodigoAmbarAdminMock'));
+const CodigoAmbarAdmin = React.lazy(() => import('./modules/codigo-ambar/admin/CodigoAmbarAdmin'));
 
 import { GlobalFooter } from './components/common/GlobalFooter';
 import { useCartStore } from './store/useCartStore';
@@ -531,6 +534,15 @@ export default function App() {
         <Route path="/gustavobazcoordinacion" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F4F6F9]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900" /></div>}><GustavoBazCoordinacion /></Suspense></ErrorBoundary>} />
         <Route path="/gustavobazcordinacion" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F4F6F9]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900" /></div>}><GustavoBazCoordinacion /></Suspense></ErrorBoundary>} />
         <Route path="/gustavo-baz-coordinacion" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F4F6F9]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900" /></div>}><GustavoBazCoordinacion /></Suspense></ErrorBoundary>} />
+
+        <Route path="/codigoambar" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#07090D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFB000]" /></div>}><CodigoAmbarCatalog /></Suspense></ErrorBoundary>} />
+        <Route path="/codigo-ambar" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#07090D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFB000]" /></div>}><CodigoAmbarCatalog /></Suspense></ErrorBoundary>} />
+        <Route path="/demo-codigoambar" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#07090D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFB000]" /></div>}><CodigoAmbarCatalog /></Suspense></ErrorBoundary>} />
+        {/* Panel REAL (Supabase Auth + tabla ca_admins) */}
+        <Route path="/codigoambar/admin" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#07090D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFB000]" /></div>}><CodigoAmbarAdmin /></Suspense></ErrorBoundary>} />
+        <Route path="/codigo-ambar/admin" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#07090D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFB000]" /></div>}><CodigoAmbarAdmin /></Suspense></ErrorBoundary>} />
+        {/* Panel de muestra sin base de datos (para enseñarlo al cliente sin iniciar sesión) */}
+        <Route path="/codigoambar/admin-demo" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#07090D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFB000]" /></div>}><CodigoAmbarAdminMock /></Suspense></ErrorBoundary>} />
 
         <Route path="/admin" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div>}><AdminPanel /></Suspense></ErrorBoundary>} />
         {/* Fallback universal: previene cualquier pantalla en blanco */}

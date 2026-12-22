@@ -1,0 +1,255 @@
+import { BrandName, CategoryId, CouponResult, ReviewItem, UnitId, UnitSceneConfig } from './types';
+
+// Número de Imagine & Stamp para pruebas del demo — cambiar por el del cliente (5215549893248) al entregar
+export const WHATSAPP_NUMBER = '5215650469993';
+export const DEMO_TAG = '[DEMO Código Ámbar]';
+
+export const codigoAmbarConfig = {
+  businessName: 'Código Ámbar',
+  legalName: 'Código Ámbar',
+  tagline: 'Especialistas en venta y asesoría en torretas LED, sirenas, bocinas, estrobos, alarmas de reversa y radiocomunicación.',
+  whatsappNumber: WHATSAPP_NUMBER,
+  displayWhatsapp: '55 4989 3248',
+  salesPhones: ['(55) 5633 6232', '(55) 2127 7079'],
+  email: 'ventas@codigoambar.com',
+  address: 'Ciudad de México · Atención en nuestras instalaciones solo con cita previa para recoger tu pedido.',
+  coverage: 'Envío gratis a todo el país',
+  hours: 'Atención por WhatsApp y teléfono · Recolección con cita previa',
+  socials: {
+    facebook: 'https://www.facebook.com/codigoambar.ca',
+    instagram: 'https://www.instagram.com/codigoambar3/',
+    youtube: 'https://www.youtube.com/channel/UCRPe6d18muKgBseKU4tSbhQ',
+    twitter: 'https://twitter.com/C0dig0_Ambar',
+  },
+  bankInfo: {
+    bankName: 'BBVA México (Datos de ejemplo)',
+    accountHolder: 'Código Ámbar S.A. de C.V. (Titular de ejemplo)',
+    clabe: '012180001948572631',
+    accountNumber: '0194857263',
+    note: 'Datos de ejemplo para demostración. Comparte tu comprobante por WhatsApp con tu asesor.',
+  },
+  demoCoupons: {
+    DEMO10: { code: 'DEMO10', percent: 10 },
+  } as Record<string, CouponResult>,
+  adminDemoPassword: '1212',
+  colors: {
+    bg: '#F6F7F9',
+    surface: '#FFFFFF',
+    border: '#E5E7EB',
+    amber: '#F59E0B',
+    red: '#DC2626',
+    blue: '#1D4ED8',
+    text: '#0F172A',
+    textMuted: '#475569',
+  },
+};
+
+export const BRANDS: { name: BrandName; origin: string; specialty: string }[] = [
+  { name: 'Código Ámbar', origin: 'Línea propia', specialty: 'Torretas, mini torretas, burbujas, sirenas y bocinas' },
+  { name: 'Whelen', origin: 'Marca manejada', specialty: 'Iluminación y señalización de emergencia' },
+  { name: 'Federal Signal', origin: 'Marca manejada', specialty: 'Estrobos, sirenas y controladores' },
+  { name: 'STL', origin: 'Marca manejada', specialty: 'Barras e iluminación LED vehicular' },
+  { name: 'Epcom', origin: 'Marca manejada', specialty: 'Barras de advertencia y accesorios' },
+  { name: 'ECCO', origin: 'Marca manejada', specialty: 'Torretas ámbar y alarmas de reversa' },
+  { name: 'ICOM', origin: 'Radiocomunicación', specialty: 'Radios móviles y portátiles VHF/UHF' },
+];
+
+export const CATEGORIES: { id: CategoryId; label: string }[] = [
+  { id: 'all', label: 'Todo el catálogo' },
+  { id: 'kits', label: 'Kits sugeridos' },
+  { id: 'torretas', label: 'Torretas largas y moto' },
+  { id: 'mini-burbujas', label: 'Mini torretas y burbujas' },
+  { id: 'sirenas-bocinas', label: 'Sirenas y bocinas' },
+  { id: 'visera-parrilla-estrobos', label: 'Visera, parrilla y estrobos' },
+  { id: 'barras-controladores', label: 'Barras LED y controladores' },
+  { id: 'alarmas-reversa', label: 'Alarmas de reversa' },
+  { id: 'radios-bici', label: 'Radios y bicicleta' },
+];
+
+export const UNIT_SCENES: Record<UnitId, UnitSceneConfig> = {
+  todos: {
+    id: 'todos',
+    label: 'Todas las unidades',
+    shortLabel: 'Todas',
+    subtitle: 'Catálogo completo de iluminación y sirenas',
+    heroHeadline: 'TORRETAS, SIRENAS E ILUMINACIÓN VEHICULAR DE EMERGENCIA',
+    heroDescription: 'En todos nuestros productos tenemos garantía de hasta 5 años, envío gratis a todo el país y te mejoramos cualquier cotización.',
+    primaryHex: '#F59E0B',
+    secondaryHex: '#1D4ED8',
+    beamLeftHex: '#DC2626',
+    beamRightHex: '#1D4ED8',
+    badgeText: 'CATÁLOGO COMPLETO · ÁMBAR / ROJO / AZUL',
+  },
+  patrulla: {
+    id: 'patrulla',
+    label: 'Patrulla',
+    shortLabel: 'Patrulla',
+    subtitle: 'Torretas rojo/azul, sirenas, bocinas y visera',
+    heroHeadline: 'TORRETAS Y EQUIPAMIENTO PARA PATRULLA ROJO / AZUL',
+    heroDescription: 'Torretas LED rojo/azul, sirenas electrónicas de 100 y 200 W, bocinas de uso rudo, estrobos, luces de visera, parrilla y radios.',
+    primaryHex: '#1D4ED8',
+    secondaryHex: '#DC2626',
+    beamLeftHex: '#DC2626',
+    beamRightHex: '#1D4ED8',
+    badgeText: 'ESCENA PATRULLA · ROJO / AZUL',
+  },
+  ambulancia: {
+    id: 'ambulancia',
+    label: 'Ambulancia',
+    shortLabel: 'Ambulancia',
+    subtitle: 'Torretas rojas, luces de emergencia y sirenas',
+    heroHeadline: 'TORRETAS ROJAS Y SEÑALIZACIÓN PARA AMBULANCIA',
+    heroDescription: 'Torretas largas en color rojo, luces perimetrales de emergencia, mini torretas, burbujas, sirenas electrónicas y bocinas.',
+    primaryHex: '#DC2626',
+    secondaryHex: '#0F172A',
+    beamLeftHex: '#DC2626',
+    beamRightHex: '#F59E0B',
+    badgeText: 'ESCENA AMBULANCIA · ROJO / BLANCO',
+  },
+  moto: {
+    id: 'moto',
+    label: 'Moto',
+    shortLabel: 'Moto',
+    subtitle: 'Torretas telescópicas, sirenas 30 W y módulos LED',
+    heroHeadline: 'TORRETAS, MÓDULOS LED Y SIRENAS PARA MOTOCICLETA',
+    heroDescription: 'Torretas telescópicas traseras, sirenas compactas de 30 W para motocicleta y módulos auxiliares de alto brillo a 12 VDC.',
+    primaryHex: '#1D4ED8',
+    secondaryHex: '#DC2626',
+    beamLeftHex: '#1D4ED8',
+    beamRightHex: '#DC2626',
+    badgeText: 'ESCENA MOTO · AZUL / ROJO',
+  },
+  grua: {
+    id: 'grua',
+    label: 'Grúa',
+    shortLabel: 'Grúa',
+    subtitle: 'Torretas ámbar largas, barras LED y reversa',
+    heroHeadline: 'EQUIPAMIENTO ÁMBAR PARA GRÚAS Y AUXILIO VIAL',
+    heroDescription: 'Torretas ámbar largas, mini torretas preventivas, barras de advertencia LED, controladores de cabina y alarmas de reversa.',
+    primaryHex: '#F59E0B',
+    secondaryHex: '#D97706',
+    beamLeftHex: '#F59E0B',
+    beamRightHex: '#EA580C',
+    badgeText: 'ESCENA GRÚA · ÁMBAR 360°',
+  },
+  montacargas: {
+    id: 'montacargas',
+    label: 'Montacargas',
+    shortLabel: 'Montacargas',
+    subtitle: 'Torretas burbuja, mini torretas y alarmas de reversa',
+    heroHeadline: 'SEÑALIZACIÓN ÁMBAR Y ALARMAS PARA MONTACARGAS',
+    heroDescription: 'Torretas tipo burbuja con montaje magnético o permanente, mini torretas preventivas y sirenas de reversa selladas contra polvo y humedad.',
+    primaryHex: '#F59E0B',
+    secondaryHex: '#D97706',
+    beamLeftHex: '#F59E0B',
+    beamRightHex: '#FBBF24',
+    badgeText: 'ESCENA MONTACARGAS · SEGURIDAD ÁMBAR',
+  },
+  seguridad: {
+    id: 'seguridad',
+    label: 'Seguridad privada',
+    shortLabel: 'Seguridad',
+    subtitle: 'Mini torretas, visera, barras LED y radios ICOM',
+    heroHeadline: 'ILUMINACIÓN PREVENTIVA Y RADIOS PARA SEGURIDAD PRIVADA',
+    heroDescription: 'Mini torretas con domo de policarbonato, luces interiores de visera, módulos de parrilla, sirenas y radios portátiles ICOM.',
+    primaryHex: '#F59E0B',
+    secondaryHex: '#1D4ED8',
+    beamLeftHex: '#F59E0B',
+    beamRightHex: '#1D4ED8',
+    badgeText: 'ESCENA SEGURIDAD PRIVADA · ÁMBAR / AZUL',
+  },
+  bicicleta: {
+    id: 'bicicleta',
+    label: 'Bicicleta',
+    shortLabel: 'Bicicleta',
+    subtitle: 'Equipamiento LED con claxon para bicicleta',
+    heroHeadline: 'EQUIPAMIENTO DE ILUMINACIÓN Y SEGURIDAD PARA BICICLETA',
+    heroDescription: 'Luces ultrabrillantes multiposición y faros con claxon integrado para bicicletas de vigilancia y patrullaje.',
+    primaryHex: '#1D4ED8',
+    secondaryHex: '#F59E0B',
+    beamLeftHex: '#1D4ED8',
+    beamRightHex: '#DC2626',
+    badgeText: 'ESCENA BICICLETA · ROJO / AZUL',
+  },
+};
+
+export const validateDemoCoupon = async (rawCode: string): Promise<CouponResult | null> => {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) return null;
+  await new Promise((r) => setTimeout(r, 220));
+  return codigoAmbarConfig.demoCoupons[code] ?? null;
+};
+
+export const DEMO_REVIEWS = [
+  {
+    id: 'rev-1',
+    author: 'Cmdte. Arturo Mendoza',
+    role: 'Flotilla Municipal · Estado de México (Testimonio de ejemplo)',
+    rating: 5,
+    date: 'Hace 2 semanas',
+    comment: 'Equipamos nuestras unidades con torretas CA64RB y sirenas de 100 W. Nos mejoraron la cotización que traíamos de otro proveedor y la entrega fue muy rápida.',
+  },
+  {
+    id: 'rev-2',
+    author: 'Ing. Roberto Salgado',
+    role: 'Grúas del Bajío · Querétaro (Testimonio de ejemplo)',
+    rating: 5,
+    date: 'Hace 1 mes',
+    comment: 'Las torretas ámbar CA-TE290 tienen excelente brillo incluso a mediodía en carretera. Muy práctico elegir en el catálogo y agendar cita para recoger en CDMX.',
+  },
+  {
+    id: 'rev-3',
+    author: 'Dra. Valeria Castañeda',
+    role: 'Traslados Médicos · Puebla (Testimonio de ejemplo)',
+    rating: 5,
+    date: 'Hace 1 mes',
+    comment: 'Pedimos torreta roja CA-290X, luces de advertencia CA5R y bocina CA56. La garantía de hasta 5 años nos dio mucha tranquilidad para equipar las unidades.',
+  },
+  {
+    id: 'rev-4',
+    author: 'Lic. Jorge Domínguez',
+    role: 'Seguridad Privada · Monterrey (Testimonio de ejemplo)',
+    rating: 5,
+    date: 'Hace 2 meses',
+    comment: 'Muy buena asesoría para elegir mini torretas CA-B6545 y radios portátiles ICOM IC-F3003/18 para nuestras camionetas de supervisión.',
+  },
+];
+
+export const DEMO_REVIEW_ITEMS: ReviewItem[] = [
+  {
+    id: 'rev-1',
+    name: 'Cmdte. Arturo Mendoza',
+    rating: 5,
+    comment: 'Equipamos nuestras unidades con torretas CA64RB y sirenas de 100 W. Nos mejoraron la cotización que traíamos de otro proveedor y la entrega fue muy rápida.',
+    productName: 'Torreta LED Bajo Perfil Rojo/Azul CA64RB',
+    createdAt: 'Hace 2 semanas',
+    isExample: true,
+  },
+  {
+    id: 'rev-2',
+    name: 'Ing. Roberto Salgado',
+    rating: 5,
+    comment: 'Las torretas ámbar CA-TE290 tienen excelente brillo incluso a mediodía en carretera. Muy práctico elegir en el catálogo y agendar cita para recoger en CDMX.',
+    productName: 'Torreta de Emergencia LED Ámbar Larga CA-TE290',
+    createdAt: 'Hace 1 mes',
+    isExample: true,
+  },
+  {
+    id: 'rev-3',
+    name: 'Dra. Valeria Castañeda',
+    rating: 5,
+    comment: 'Pedimos torreta roja CA-290X, luces de advertencia CA5R y bocina CA56. La garantía de hasta 5 años nos dio mucha tranquilidad para equipar las unidades.',
+    productName: 'Torreta LED Color Rojo para Ambulancia CA-290X',
+    createdAt: 'Hace 1 mes',
+    isExample: true,
+  },
+  {
+    id: 'rev-4',
+    name: 'Lic. Jorge Domínguez',
+    rating: 4,
+    comment: 'Muy buena asesoría para elegir mini torretas CA-B6545 y radios portátiles ICOM IC-F3003/18 para nuestras camionetas de supervisión.',
+    productName: 'Radio Portátil VHF 5W ICOM IC-F3003/18',
+    createdAt: 'Hace 2 meses',
+    isExample: true,
+  },
+];

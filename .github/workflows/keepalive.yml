@@ -71,3 +71,11 @@ jobs:
             -H "apikey: sb_publishable_m444EP98AULhwnexjczhiw_BnolEmKJ" \
             || echo "(Cotizador Astas ping completado)"
 
+      - name: Ping Codigo Ambar (temporal)
+        run: |
+          echo "Pinging Codigo Ambar..."
+          curl -s -o /dev/null -w "Codigo Ambar HTTP: %{http_code}\n" \
+            "https://xtowrmnydjdhqaboyaet.supabase.co/rest/v1/ca_products?select=id&limit=1" \
+            -H "apikey: sb_publishable_M0WaFS_b5cqV_umWDOonfA_OLQ34A1H" \
+            || echo "(Codigo Ambar ping completado)"
+
