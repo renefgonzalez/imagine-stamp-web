@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import { motion, AnimatePresence, MotionConfig, useScroll, useTransform } from 'motion/react';
 import {
   MessageCircle, ArrowRight, ArrowUpRight, Check, ChevronDown, Search, Plus, X,
-  Heart, Layers, Menu
+  Heart, Menu
 } from 'lucide-react';
 import logo from '../logo.webp';
 import { CartButton } from '../components/common/CartButton';
@@ -189,7 +189,7 @@ const FAQS = [
 
 export default function HomePage({ products, categories, favorites, toggleFavorite, addToCart }: HomePageProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showPhysicalCatalog, setShowPhysicalCatalog] = useState(false);
+  const [showPhysicalCatalog] = useState(true);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [selectedPhysicalCat, setSelectedPhysicalCat] = useState('all');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -201,8 +201,23 @@ export default function HomePage({ products, categories, favorites, toggleFavori
   const frontY = useTransform(scrollYProgress, [0, 1], [0, -90]);
   const backY = useTransform(scrollYProgress, [0, 1], [0, -30]);
 
+  // Catálogo de impresión: sin páginas web (ya están en toda la portada) y con nombres que entiende el cliente.
+  const normCat = (t: string) => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const esWeb = (c: any) => /pagina|web|app/.test(normCat(c?.name)) || /pagina|web|app/.test(normCat(c?.id));
+  const catalogCats = useMemo(
+    () =>
+      categories
+        .filter((c) => !esWeb(c))
+        .map((c) => (normCat(c.name) === 'empresarial' ? { ...c, name: 'Lonas y vinil' } : c)),
+    [categories]
+  );
+  const webCatIds = useMemo(
+    () => categories.filter(esWeb).flatMap((c) => [normCat(c.id), normCat(c.name)]),
+    [categories]
+  );
+
   const filteredPhysicalProducts = useMemo(() => {
-    let list = products;
+    let list = products.filter((p) => !webCatIds.includes(normCat(p.category)));
     if (selectedPhysicalCat !== 'all') {
       list = list.filter((p) => p.category?.toLowerCase() === selectedPhysicalCat.toLowerCase());
     }
@@ -212,7 +227,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
       list = list.filter((p) => norm(p.name || '').includes(q) || norm(p.description || '').includes(q));
     }
     return list;
-  }, [products, selectedPhysicalCat, catalogSearch]);
+  }, [products, webCatIds, selectedPhysicalCat, catalogSearch]);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -231,7 +246,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
   const navItems: [string, string][] = [
     ['Servicios', 'servicios'],
     ['Precios', 'precios'],
-    ['Taller', 'taller'],
+    ['Impresión', 'taller'],
     ['Preguntas', 'faq'],
   ];
 
@@ -699,14 +714,6 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                   ))}
                 </ul>
                 <div className="mt-9 flex flex-col sm:flex-row gap-3">
-                  <button
-                    onClick={() => setShowPhysicalCatalog(!showPhysicalCatalog)}
-                    aria-expanded={showPhysicalCatalog}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-bold text-[15px] text-primary border border-primary/20 hover:border-primary/40 hover:bg-white transition-colors duration-200"
-                  >
-                    <Layers size={17} />
-                    {showPhysicalCatalog ? 'Ocultar catálogo' : 'Ver catálogo de artículos'}
-                  </button>
                   <a
                     href={whatsappLink('Hola René, quiero cotizar stickers QR, displays o playeras')}
                     target="_blank"
@@ -744,7 +751,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                       </div>
                     </div>
                     <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-4 mb-4">
-                      {categories.map((cat) => (
+                      {catalogCats.map((cat) => (
                         <button
                           key={cat.id}
                           onClick={() => setSelectedPhysicalCat(cat.id)}
