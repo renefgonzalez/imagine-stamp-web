@@ -1,4 +1,4 @@
-// ── CartDrawer: Carrito de 2 Pasos + Éxito y WhatsApp para Strong Gym Iron City ─
+// ── CartDrawer: Carrito de 2 Pasos + Éxito y WhatsApp para Demo Gym Apex ─
 // Paso 1: Resumen de productos con desglose de opciones, presentación y extras
 // Paso 2: Datos de entrega (Recepción en Gym / Pickup / Domicilio) + Pago (Efectivo con cambio / BBVA CLABE 1-tap / Tarjeta)
 // Paso 3: Éxito y redirección segura tras 500ms vía window.location.href (NUNCA window.open)
@@ -118,7 +118,7 @@ export default function CartDrawer({
     };
 
     let msg = `🏋️‍♂️ *NUEVO PEDIDO — ${businessName.toUpperCase()}*\n`;
-    msg += `📍 *Strong Gym Iron City · Nezahualcóyotl*\n\n`;
+    msg += `📍 *Demo Gym Apex · Nezahualcóyotl*\n\n`;
 
     msg += `📋 *DETALLE DEL PEDIDO:*\n`;
     cart.forEach((item, index) => {
@@ -155,7 +155,7 @@ export default function CartDrawer({
       msg += `\n📝 *Instrucciones especiales:* ${customerInfo.notes.trim()}\n`;
     }
 
-    msg += `\n⚡ _Pedido generado desde el Catálogo Digital Oficial de Strong Gym_`;
+    msg += `\n⚡ _Pedido generado desde el Catálogo Digital Oficial de Demo Gym_`;
 
     const encoded = encodeURIComponent(msg);
     const cleanPhone = whatsappNumber.replace(/\D/g, '');
@@ -627,7 +627,7 @@ export default function CartDrawer({
                     ¡Pedido Generado con Éxito!
                   </h3>
                   <p className="text-xs text-gray-400 mt-2 max-w-xs leading-relaxed">
-                    Te estamos redirigiendo a la conversación de WhatsApp con recepción de Strong Gym para procesar tu orden.
+                    Te estamos redirigiendo a la conversación de WhatsApp con recepción de Demo Gym para procesar tu orden.
                   </p>
                 </div>
 

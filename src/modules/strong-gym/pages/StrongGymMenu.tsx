@@ -1,4 +1,4 @@
-// ── Strong Gym Iron City — Menú & Catálogo Digital de Alta Gama ──────────────
+// ── Demo Gym Apex — Menú & Catálogo Digital de Alta Gama ──────────────
 // Nezahualcóyotl, Estado de México · Gimnasio de Alto Rendimiento & Suplementación
 // Carrito de 2 Pasos · WhatsApp Checkout · Bottom-Sheet · Mobile-First
 
@@ -24,7 +24,7 @@ export default function StrongGymMenu() {
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
-      const saved = localStorage.getItem('strong_gym_cart');
+      const saved = localStorage.getItem('demo_gym_cart');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -40,7 +40,7 @@ export default function StrongGymMenu() {
   // Persistencia del carrito
   useEffect(() => {
     try {
-      localStorage.setItem('strong_gym_cart', JSON.stringify(cart));
+      localStorage.setItem('demo_gym_cart', JSON.stringify(cart));
     } catch (e) {
       console.error(e);
     }
@@ -148,17 +148,17 @@ export default function StrongGymMenu() {
             <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-red-600 shadow-lg shadow-red-950/50 shrink-0">
               <img
                 src={logoImg}
-                alt="Strong Gym Iron City"
+                alt="Demo Gym Apex"
                 className="w-full h-full object-cover"
               />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm sm:text-base font-black tracking-wider uppercase text-white">
-                  Strong Gym
+                  Demo Gym
                 </span>
                 <span className="text-[10px] font-black uppercase tracking-widest bg-red-600 text-white px-1.5 py-0.5 rounded">
-                  Iron City
+                  Apex Gym
                 </span>
               </div>
               <p className="text-[11px] text-gray-400 hidden sm:block">
@@ -197,7 +197,7 @@ export default function StrongGymMenu() {
         <div className="absolute inset-0 z-0">
           <img
             src={heroImg}
-            alt="Interior Strong Gym Iron City"
+            alt="Interior Demo Gym Apex"
             className="w-full h-full object-cover opacity-35 scale-105 transform hover:scale-100 transition-transform duration-1000"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/80 to-transparent" />
@@ -216,7 +216,7 @@ export default function StrongGymMenu() {
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-red-600 p-1 bg-black/80 shadow-2xl shadow-red-600/40">
               <img
                 src={logoImg}
-                alt="Logo Strong Gym"
+                alt="Logo Demo Gym"
                 className="w-full h-full object-cover rounded-full"
               />
             </div>
@@ -620,7 +620,7 @@ export default function StrongGymMenu() {
             <div className="space-y-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full overflow-hidden border border-red-600">
-                  <img src={logoImg} alt="Strong Gym" className="w-full h-full object-cover" />
+                  <img src={logoImg} alt="Demo Gym" className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <h4 className="font-black text-sm uppercase text-white tracking-wider">
@@ -672,7 +672,7 @@ export default function StrongGymMenu() {
               <div className="pt-1">
                 <a
                   href={`https://wa.me/${clientConfig.phone}?text=${encodeURIComponent(
-                    '¡Hola Strong Gym! Quiero informes sobre membresías y suplementos disponibles.'
+                    '¡Hola Demo Gym! Quiero informes sobre membresías y suplementos disponibles.'
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -728,7 +728,7 @@ export default function StrongGymMenu() {
 
           {/* Barra inferior de créditos y aviso legal */}
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-[11px] text-gray-500">
-            <p>© {new Date().getFullYear()} Strong Gym Iron City. Todos los derechos reservados.</p>
+            <p>© {new Date().getFullYear()} Demo Gym Apex. Todos los derechos reservados.</p>
 
             <div className="flex items-center gap-4">
               <button
@@ -853,7 +853,7 @@ export default function StrongGymMenu() {
 
               <div className="space-y-3 text-xs text-gray-300 leading-relaxed">
                 <p>
-                  En cumplimiento con la <strong>Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)</strong>, <strong>Strong Gym Iron City</strong>, con domicilio en Av. Texcoco No. 556, Nezahualcóyotl, Estado de México, hace de su conocimiento que los datos personales recabados (nombre, teléfono WhatsApp y datos para entrega) son utilizados exclusivamente para:
+                  En cumplimiento con la <strong>Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)</strong>, <strong>Demo Gym Apex</strong>, con domicilio en Av. Texcoco No. 556, Nezahualcóyotl, Estado de México, hace de su conocimiento que los datos personales recabados (nombre, teléfono WhatsApp y datos para entrega) son utilizados exclusivamente para:
                 </p>
                 <ul className="list-disc pl-5 space-y-1 text-gray-400">
                   <li>Procesar sus pedidos de suplementos, barra de nutrición y apartado de membresías.</li>

@@ -1,17 +1,23 @@
-import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Sparkles, MessageCircle, ArrowRight, Smartphone, Globe, Video, 
-  CreditCard, CheckCircle2, ChevronRight, Star, ExternalLink, ShieldCheck, 
-  Zap, Clock, Heart, Search, Plus, X, Layers, Printer, Award, HelpCircle,
-  Menu, UtensilsCrossed, Scissors, Stethoscope, Dumbbell, Flame, Building2,
-  Server, Mail, TrendingUp, Coins, ShoppingBag, Store
+import React, { useState, useMemo, useRef } from 'react';
+import { motion, AnimatePresence, MotionConfig, useScroll, useTransform } from 'motion/react';
+import {
+  MessageCircle, ArrowRight, ArrowUpRight, Check, ChevronDown, Search, Plus, X,
+  Heart, Layers, Menu
 } from 'lucide-react';
 import logo from '../logo.webp';
 import { CartButton } from '../components/common/CartButton';
 import { GlobalFooter } from '../components/common/GlobalFooter';
 import { trackMetaEvent } from '../utils/metaPixel';
+import { useCartStore } from '../store/useCartStore';
 import { Product } from '../data/products';
+
+/*
+  Portada de Imagine & Stamp (rediseño 2026-12-22).
+  Sigue docs/memoria/estandar-calidad.md: mostrar antes que contar (capturas reales
+  de los demos), un solo color de acción (naranja), ritmo distinto en cada sección,
+  movimiento medido (ease-out 0.55 s, respeta "reducir movimiento") y precios en
+  un solo bloque con pestañas.
+*/
 
 interface HomePageProps {
   products: Product[];
@@ -21,1841 +27,865 @@ interface HomePageProps {
   addToCart: (product: Product) => void;
 }
 
-export default function HomePage({
-  products,
-  categories,
-  favorites,
-  toggleFavorite,
-  addToCart
-}: HomePageProps) {
+const EASE = [0.22, 1, 0.36, 1] as const;
+/** Margen lateral que alinea el carrusel con el contenido (max-w-7xl). */
+const EDGE = 'max(1.25rem, calc((100vw - 80rem) / 2 + 1.5rem))';
+const WA_NUMBER = '525650469993';
+const whatsappLink = (msg: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+/** Foto del taller. Cambiar por una foto REAL del taller cuando René la tenga. */
+const TALLER_IMG = '/img-demos/taller.webp';
+
+function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ duration: 0.55, ease: EASE, delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** Marco de celular con la captura real de un demo. */
+function Phone({ src, alt, className = '', children }: { src?: string; alt: string; className?: string; children?: React.ReactNode }) {
+  return (
+    <div className={`relative rounded-[2.2rem] bg-[#0B1B2E] p-[7px] shadow-[0_30px_60px_-20px_rgba(0,46,93,0.45)] ${className}`}>
+      <div className="relative overflow-hidden rounded-[1.8rem] bg-white aspect-[9/19.5]">
+        {children ?? <img src={src} alt={alt} loading="lazy" className="w-full h-full object-cover object-top" />}
+      </div>
+      <div className="absolute top-[11px] left-1/2 -translate-x-1/2 h-[18px] w-[34%] rounded-full bg-[#0B1B2E]" aria-hidden />
+    </div>
+  );
+}
+
+const SERVICIOS_DEMOS = [
+  { img: 'demo-taqueria', giro: 'Taquería', name: 'Taquería El Trompo', route: '#/demo-taqueria' },
+  { img: 'demo-barberia', giro: 'Barbería con agenda', name: "Gentleman's Cut", route: '#/demo-barberia' },
+  { img: 'consultorio-dental', giro: 'Consultorio dental', name: 'Sonrisa Clara', route: '#/consultorio-dental' },
+  { img: 'demo-antojitos', giro: 'Antojitos', name: 'Antojitos Doña Lupe', route: '#/demo-antojitos' },
+  { img: 'salon-unas', giro: 'Salón de uñas', name: 'Uñas Rosé Studio', route: '#/salon-unas' },
+  { img: 'demo-gym', giro: 'Gimnasio', name: 'Demo Gym Apex', route: '#/demo-gym' },
+  { img: 'lavanderia', giro: 'Lavandería', name: 'Lavandería Burbuja', route: '#/lavanderia' },
+  { img: 'tarjeta-veterinaria', giro: 'Veterinaria', name: 'Vita Vet', route: '#/tarjeta-veterinaria' },
+  { img: 'demo-menu', giro: 'Hamburguesas', name: 'Burger & Co', route: '#/demo-menu' },
+];
+
+type Plan = { name: string; price: string; note?: string; items: string[]; featured?: boolean; msg: string };
+const PRECIOS: { id: string; label: string; intro: string; plans: Plan[] }[] = [
+  {
+    id: 'menus',
+    label: 'Menús y apps',
+    intro: 'Menú, catálogo o agenda que tus clientes abren con un QR o un link. Los pedidos llegan a tu WhatsApp.',
+    plans: [
+      {
+        name: 'Menú o catálogo', price: '$1,650', featured: true,
+        items: ['Hasta 50 productos (+$250 por cada 25 más)', 'Carrito y pedido directo a tu WhatsApp', 'Código QR en alta resolución', 'Cambios después: $150 a $250'],
+        msg: 'Hola René, me interesa el menú digital de $1,650',
+      },
+      {
+        name: 'Con panel para ti', price: '$3,490',
+        items: ['Cambias precios y productos tú mismo', 'Historial de pedidos de tus clientes', 'Dominio propio el primer año', 'Display acrílico QR para tu mostrador'],
+        msg: 'Hola René, me interesa la app con panel de $3,490',
+      },
+      {
+        name: 'A tu medida', price: 'Cotización', note: 'según tu negocio',
+        items: ['Varias sucursales', 'Punto de venta para tu mostrador', 'Cobros con tarjeta y SPEI', 'Cupones y programa de lealtad'],
+        msg: 'Hola René, quiero cotizar una app a la medida para mi negocio',
+      },
+    ],
+  },
+  {
+    id: 'webs',
+    label: 'Páginas web',
+    intro: 'Hospedaje, dominio y certificado de seguridad del primer año incluidos. Tú no haces ningún trámite.',
+    plans: [
+      {
+        name: 'Express', price: '$1,450',
+        items: ['Una sola página, clara y directa', '2 correos con tu marca', 'Lista en 3 días hábiles', 'Botón directo a WhatsApp'],
+        msg: 'Hola René, me interesa la página web Express de $1,450',
+      },
+      {
+        name: 'Negocio', price: '$1,850', featured: true,
+        items: ['Hasta 4 secciones', 'Catálogo de tus servicios', '5 correos con tu marca', 'Lista para aparecer en Google Maps'],
+        msg: 'Hola René, me interesa la página web Negocio de $1,850',
+      },
+      {
+        name: 'Profesional', price: '$2,900',
+        items: ['Hasta 8 secciones', 'Estructura para posicionarte en Google', '10 correos con tu marca', 'Medición de visitas y anuncios instalada'],
+        msg: 'Hola René, me interesa la página web Profesional de $2,900',
+      },
+      {
+        name: 'Tienda en línea', price: '$4,200',
+        items: ['Carrito de compras', 'Pagos con tarjeta, Mercado Pago y OXXO', 'Tú subes productos y fotos', 'Aviso de cada pedido a tu WhatsApp'],
+        msg: 'Hola René, me interesa la tienda en línea de $4,200',
+      },
+    ],
+  },
+  {
+    id: 'tarjetas',
+    label: 'Tarjetas digitales',
+    intro: 'Tu negocio en un link: servicios, precios, ubicación y contacto en un toque.',
+    plans: [
+      {
+        name: 'Básica con QR', price: '$450',
+        items: ['Link y código QR', 'Botones a WhatsApp, mapa y redes', 'Hasta 10 servicios con precio', 'Lista en 24 a 48 horas'],
+        msg: 'Hola René, me interesa la tarjeta digital básica de $450',
+      },
+      {
+        name: 'Pro NFC', price: '$650', note: 'digital + física',
+        items: ['Todo lo de la básica', 'Tarjeta física: la acercas al celular y abre', 'Entrega en CDMX y Edomex cercano', 'Fuera de zona, el envío va por tu cuenta'],
+        msg: 'Hola René, me interesa la tarjeta Pro NFC de $650',
+      },
+      {
+        name: 'Con agenda de citas', price: '$1,450', featured: true,
+        items: ['Tu cliente elige servicio, día y hora', 'La cita te llega lista a WhatsApp', '100% digital', 'Lista en 2 a 3 días'],
+        msg: 'Hola René, me interesa la tarjeta con agenda de citas de $1,450',
+      },
+    ],
+  },
+  {
+    id: 'invitaciones',
+    label: 'Invitaciones',
+    intro: 'Para cumpleaños y fiestas. Formato vertical, listo para mandar por WhatsApp y subir a estados.',
+    plans: [
+      { name: 'Interactiva', price: '$99', items: ['Botones a WhatsApp y Google Maps', 'Hecha para el celular', 'Lista en 24 horas'], msg: 'Hola René, me interesa la invitación interactiva de $99' },
+      { name: 'Video animado', price: '$399', featured: true, items: ['Video vertical HD', 'Con la foto del festejado', 'Música y efectos'], msg: 'Hola René, me interesa el video animado de $399' },
+      { name: 'Historia cinemática', price: '$499', items: ['Historia en 3 actos', 'Animaciones del tema que elijas', 'Voz profesional mexicana'], msg: 'Hola René, me interesa la historia cinemática de $499' },
+      { name: 'Protagonista 3D', price: '$699', items: ['Su cara en un personaje animado 3D', 'Canción con su nombre', 'El personaje habla'], msg: 'Hola René, me interesa el Protagonista 3D de $699' },
+    ],
+  },
+];
+
+const FAQS = [
+  {
+    q: '¿Tengo que pagar mensualidades?',
+    a: 'No. Pagas una sola vez y es tuyo. No cobramos comisión por pedido ni renta mensual obligatoria. En páginas web, el hospedaje y el dominio del primer año van incluidos.',
+  },
+  {
+    q: '¿Cómo me llegan los pedidos o las citas?',
+    a: 'Directo al WhatsApp de tu negocio, ya ordenados: productos, extras, dirección y forma de pago (efectivo con cambio o transferencia). Las citas llegan con servicio, día y hora.',
+  },
+  {
+    q: '¿Mis clientes tienen que descargar una app?',
+    a: 'No. La abren con un QR o un link. Si quieren, la agregan a la pantalla de inicio de su celular y se abre como cualquier app, en iPhone o Android.',
+  },
+  {
+    q: '¿Cuánto tardan?',
+    a: 'Menús y tarjetas: de 24 a 48 horas después de recibir tu información. Agenda de citas: de 2 a 3 días. Páginas web: de 3 a 7 días hábiles, según las secciones.',
+  },
+  {
+    q: '¿Qué necesito para empezar?',
+    a: 'Una foto o PDF de tu menú o lista de servicios, tu logo y el número de WhatsApp donde quieres recibir los pedidos. Primero te mostramos tu demo funcionando y, si te gusta, arrancamos con el 50% de anticipo.',
+  },
+  {
+    q: '¿También imprimen los QR para las mesas?',
+    a: 'Sí. Tenemos taller propio: stickers QR de vinil laminado que aguantan agua y grasa, displays de acrílico para barra y uniformes con tu logo.',
+  },
+];
+
+export default function HomePage({ products, categories, favorites, toggleFavorite, addToCart }: HomePageProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showPhysicalCatalog, setShowPhysicalCatalog] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [selectedPhysicalCat, setSelectedPhysicalCat] = useState('all');
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [priceTab, setPriceTab] = useState('menus');
+  const cartCount = useCartStore((s) => s.totalItems());
 
-  // Filtrado del catálogo físico cuando el usuario lo expande
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const frontY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const backY = useTransform(scrollYProgress, [0, 1], [0, -30]);
+
   const filteredPhysicalProducts = useMemo(() => {
     let list = products;
     if (selectedPhysicalCat !== 'all') {
-      list = list.filter(p => p.category?.toLowerCase() === selectedPhysicalCat.toLowerCase());
+      list = list.filter((p) => p.category?.toLowerCase() === selectedPhysicalCat.toLowerCase());
     }
     if (catalogSearch.trim() !== '') {
-      const q = catalogSearch.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      list = list.filter(p => {
-        const name = p.name?.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") || "";
-        const desc = p.description?.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") || "";
-        return name.includes(q) || desc.includes(q);
-      });
+      const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const q = norm(catalogSearch);
+      list = list.filter((p) => norm(p.name || '').includes(q) || norm(p.description || '').includes(q));
     }
     return list;
   }, [products, selectedPhysicalCat, catalogSearch]);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   React.useEffect(() => {
     const raw = window.location.hash || window.location.pathname;
     const cleanId = raw.replace(/^#\/?/, '').replace(/\/$/, '').toLowerCase();
-    if (cleanId && ['apps', 'aplicaciones', 'menus', 'webs', 'tarjetas', 'invitaciones', 'taller', 'faq', 'preguntas'].includes(cleanId)) {
-      const targetId = cleanId === 'preguntas' ? 'faq' : (cleanId === 'aplicaciones' ? 'apps' : cleanId);
-      setTimeout(() => {
-        const el = document.getElementById(targetId);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 400);
+    const map: Record<string, string> = { preguntas: 'faq', aplicaciones: 'apps' };
+    if (['apps', 'aplicaciones', 'menus', 'webs', 'tarjetas', 'invitaciones', 'taller', 'faq', 'preguntas', 'precios', 'servicios'].includes(cleanId)) {
+      setTimeout(() => document.getElementById(map[cleanId] ?? cleanId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
     }
   }, []);
 
-  const whatsappLink = (msg: string) => 
-    `https://wa.me/525650469993?text=${encodeURIComponent(msg)}`;
-
-  const faqs = [
-    {
-      q: '¿Tengo que pagar mensualidades o rentas de por vida?',
-      a: 'No. En Imagine & Stamp creemos en la propiedad real: pagas un solo costo de configuración por tu menú digital, web app o página web y es tuyo para siempre, sin comisiones obligatorias por pedido ni rentas forzosas.'
-    },
-    {
-      q: '¿Qué es una Web App (PWA) y por qué le conviene a mi negocio?',
-      a: 'Es una app que tus clientes abren al instante desde un link o código QR, sin descargar nada de una tienda de apps ni crear cuentas. La pueden agregar a la pantalla de inicio de su celular (iPhone o Android) para abrirla como cualquier app, y los pedidos o citas te llegan directo a tu WhatsApp, sin comisiones por pedido.'
-    },
-    {
-      q: '¿Cómo me llegan los pedidos de mis clientes?',
-      a: 'Directo al WhatsApp de tu negocio. El cliente agrega platillos a su carrito, selecciona salsas o ingredientes, elige método de pago (efectivo con cambio o transferencia SPEI) y el pedido te llega formateado de manera clara y profesional para cocina.'
-    },
-    {
-      q: '¿Cuánto tiempo tardan en entregarme mi proyecto?',
-      a: 'Los menús digitales y tarjetas interactivas se entregan generalmente de 24 a 48 horas una vez recibido tu menú o carta. Las páginas web completas toman entre 3 y 7 días hábiles según la cantidad de secciones.'
-    },
-    {
-      q: '¿Qué necesito para empezar?',
-      a: 'Solo una foto o PDF de tu menú o catálogo actual, el logotipo de tu negocio y el número de WhatsApp donde deseas recibir tus pedidos. Del diseño, programación y código QR nos encargamos nosotros.'
-    },
-    {
-      q: '¿También hacen los códigos QR impresos y stickers físicos?',
-      a: '¡Sí! A diferencia de agencias que solo programan, tenemos taller propio de impresión, vinil de uso rudo y sublimación. Te entregamos tus stickers laminados para mesa resistentes al agua y displays para barra.'
-    },
-    {
-      q: '¿La página web incluye hospedaje (hosting), dominio y correos corporativos?',
-      a: '¡Sí! Nos encargamos de todo el ecosistema técnico: tu dominio (.com), tu hospedaje en servidores de alta velocidad, certificado de seguridad SSL y tus cuentas de correo corporativo profesionales (ej. contacto@tunegocio.com) para que tu negocio proyecte total formalidad desde el día uno.'
-    },
-    {
-      q: '¿Puedo mudar una página web que ya tengo con otro proveedor?',
-      a: '¡Claro que sí! Si tu sitio actual se cae seguido, es lento o te cobran mensualidades abusivas, realizamos la migración completa a nuestros servidores de alto rendimiento, te configuramos tus correos y te damos soporte técnico directo por WhatsApp.'
-    }
+  const navItems: [string, string][] = [
+    ['Servicios', 'servicios'],
+    ['Precios', 'precios'],
+    ['Taller', 'taller'],
+    ['Preguntas', 'faq'],
   ];
 
+  const tab = PRECIOS.find((t) => t.id === priceTab)!;
+
   return (
-    <div className="min-h-screen bg-[#F9F7F2] text-[#1A1C1C] font-body selection:bg-secondary/20 selection:text-primary">
-      {/* ═══════════════════════════════════════════════════════════════
-          HEADER FLOTANTE CON GLASSMORPHISM (Awwwards Grade)
-      ═══════════════════════════════════════════════════════════════ */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-primary/5 transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-          {/* Logo y Nombre */}
-          <a href="#/" className="flex items-center gap-3 group">
-            <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-white p-1.5 shadow-sm border border-primary/10 group-hover:scale-105 transition-transform flex items-center justify-center overflow-hidden">
-              <img src={logo} alt="Imagine & Stamp" className="h-full w-auto object-contain" />
-            </div>
-            <div>
-              <span className="font-headline font-black text-lg sm:text-xl text-primary tracking-tight block leading-none">
-                Imagine &amp; Stamp
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F9F7F2] text-[#1A1C1C] font-body selection:bg-secondary/20 selection:text-primary">
+        {/* ── Encabezado ─────────────────────────────────────────── */}
+        <header className="fixed top-0 inset-x-0 z-50 bg-[#F9F7F2]/85 backdrop-blur-xl border-b border-primary/[0.06]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+            <a href="#/" className="flex items-center gap-2.5 shrink-0" aria-label="Imagine & Stamp, inicio">
+              <img src={logo} alt="" className="h-10 w-10 rounded-xl bg-white p-1 border border-primary/10 object-contain" />
+              <span className="font-headline font-extrabold text-[17px] text-primary tracking-tight leading-none">
+                Imagine <span className="text-secondary">&amp;</span> Stamp
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary block mt-0.5">
-                Estudio Digital &amp; Taller
-              </span>
-            </div>
-          </a>
-
-          {/* Navegación Desktop */}
-          <nav className="hidden lg:flex items-center gap-1 bg-primary/5 p-1.5 rounded-full border border-primary/5">
-            <button 
-              onClick={() => scrollToSection('apps')} 
-              className="px-3.5 py-2 rounded-full text-xs font-bold text-secondary hover:text-secondary hover:bg-white transition-all flex items-center gap-1.5"
-            >
-              <Smartphone size={13} />
-              <span>Apps para Negocios</span>
-            </button>
-            <button 
-              onClick={() => scrollToSection('menus')} 
-              className="px-3.5 py-2 rounded-full text-xs font-bold text-primary/70 hover:text-primary hover:bg-white transition-all"
-            >
-              Menús QR
-            </button>
-            <button 
-              onClick={() => scrollToSection('webs')} 
-              className="px-3.5 py-2 rounded-full text-xs font-bold text-primary/70 hover:text-primary hover:bg-white transition-all"
-            >
-              Páginas Web
-            </button>
-            <button 
-              onClick={() => scrollToSection('tarjetas')} 
-              className="px-4 py-2 rounded-full text-xs font-bold text-primary/70 hover:text-primary hover:bg-white transition-all"
-            >
-              Tarjetas Digitales
-            </button>
-            <button 
-              onClick={() => scrollToSection('invitaciones')} 
-              className="px-4 py-2 rounded-full text-xs font-bold text-primary/70 hover:text-primary hover:bg-white transition-all"
-            >
-              Video 3D &amp; Invitaciones
-            </button>
-            <button 
-              onClick={() => scrollToSection('taller')} 
-              className="px-4 py-2 rounded-full text-xs font-bold text-primary/70 hover:text-primary hover:bg-white transition-all"
-            >
-              Taller Físico
-            </button>
-            <button 
-              onClick={() => scrollToSection('faq')} 
-              className="px-4 py-2 rounded-full text-xs font-bold text-primary/70 hover:text-primary hover:bg-white transition-all"
-            >
-              Preguntas
-            </button>
-          </nav>
-
-          {/* Acciones Derecha */}
-          <div className="flex items-center gap-3">
-            {/* Botón WhatsApp Directo */}
-            <a
-              href={whatsappLink('Hola René, vengo de la página de inicio de Imagine & Stamp y me gustaría cotizar un proyecto')}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => trackMetaEvent('Contact')}
-              className="hidden sm:inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white px-4 py-2.5 rounded-full text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg transition-all"
-            >
-              <MessageCircle size={16} fill="currentColor" />
-              <span>Cotizar por WhatsApp</span>
             </a>
 
-            <CartButton />
+            <nav className="hidden lg:flex items-center gap-7" aria-label="Secciones">
+              {navItems.map(([label, id]) => (
+                <button key={id} onClick={() => scrollToSection(id)} className="text-sm font-semibold text-primary/70 hover:text-primary transition-colors duration-200">
+                  {label}
+                </button>
+              ))}
+              <a href="#/demos" className="text-sm font-semibold text-primary/70 hover:text-primary transition-colors duration-200">
+                Demos
+              </a>
+            </nav>
 
-            {/* Menú Hamburguesa Móvil */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden w-11 h-11 rounded-2xl bg-primary/5 hover:bg-primary/10 flex items-center justify-center text-primary transition-colors"
-              aria-label="Menú de navegación"
-            >
-              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
+            <div className="flex items-center gap-2.5">
+              <a
+                href={whatsappLink('Hola René, vengo de la página de Imagine & Stamp y quiero cotizar un proyecto')}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => trackMetaEvent('Contact')}
+                className="hidden sm:inline-flex items-center gap-2 bg-secondary hover:bg-[#E67E00] text-white px-4 py-2.5 rounded-full text-sm font-bold transition-colors duration-200"
+              >
+                <MessageCircle size={16} />
+                Cotizar
+              </a>
+              {cartCount > 0 && <CartButton />}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden w-11 h-11 rounded-full hover:bg-primary/5 flex items-center justify-center text-primary"
+                aria-label="Abrir menú"
+                aria-expanded={mobileMenuOpen}
+              >
+                {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* Drawer Móvil */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="lg:hidden border-t border-primary/5 bg-white/95 backdrop-blur-2xl px-6 py-6 space-y-3"
-            >
-              <button 
-                onClick={() => scrollToSection('apps')} 
-                className="w-full text-left py-3 px-4 rounded-xl text-sm font-bold text-secondary bg-secondary/10 flex items-center justify-between"
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: EASE }}
+                className="lg:hidden border-t border-primary/[0.06] bg-[#F9F7F2] px-4 pt-2 pb-5"
               >
-                <span>📱 Aplicaciones para Negocios</span>
-                <ChevronRight size={16} className="text-secondary" />
-              </button>
-              <button 
-                onClick={() => scrollToSection('menus')} 
-                className="w-full text-left py-3 px-4 rounded-xl text-sm font-bold text-primary hover:bg-primary/5 flex items-center justify-between"
-              >
-                <span>🍔 Menús Digitales QR</span>
-                <ChevronRight size={16} className="text-primary/30" />
-              </button>
-              <button 
-                onClick={() => scrollToSection('webs')} 
-                className="w-full text-left py-3 px-4 rounded-xl text-sm font-bold text-primary hover:bg-primary/5 flex items-center justify-between"
-              >
-                <span>🌐 Páginas Web &amp; Landings</span>
-                <ChevronRight size={16} className="text-primary/30" />
-              </button>
-              <button 
-                onClick={() => scrollToSection('tarjetas')} 
-                className="w-full text-left py-3 px-4 rounded-xl text-sm font-bold text-primary hover:bg-primary/5 flex items-center justify-between"
-              >
-                <span>📇 Tarjetas Digitales Interactivas</span>
-                <ChevronRight size={16} className="text-primary/30" />
-              </button>
-              <button 
-                onClick={() => scrollToSection('invitaciones')} 
-                className="w-full text-left py-3 px-4 rounded-xl text-sm font-bold text-primary hover:bg-primary/5 flex items-center justify-between"
-              >
-                <span>🎬 Video 3D &amp; Invitaciones Infantiles</span>
-                <ChevronRight size={16} className="text-primary/30" />
-              </button>
-              <button 
-                onClick={() => scrollToSection('taller')} 
-                className="w-full text-left py-3 px-4 rounded-xl text-sm font-bold text-primary hover:bg-primary/5 flex items-center justify-between"
-              >
-                <span>🖨️ Taller Físico &amp; Sublimación</span>
-                <ChevronRight size={16} className="text-primary/30" />
-              </button>
-              <button 
-                onClick={() => scrollToSection('faq')} 
-                className="w-full text-left py-3 px-4 rounded-xl text-sm font-bold text-primary hover:bg-primary/5 flex items-center justify-between"
-              >
-                <span>❓ Preguntas Frecuentes</span>
-                <ChevronRight size={16} className="text-primary/30" />
-              </button>
-
-              <div className="pt-4 border-t border-primary/5">
+                {navItems.map(([label, id]) => (
+                  <button key={id} onClick={() => scrollToSection(id)} className="w-full text-left py-3.5 px-2 text-base font-semibold text-primary border-b border-primary/[0.06]">
+                    {label}
+                  </button>
+                ))}
+                <a href="#/demos" onClick={() => setMobileMenuOpen(false)} className="block py-3.5 px-2 text-base font-semibold text-primary border-b border-primary/[0.06]">
+                  Demos en vivo
+                </a>
                 <a
                   href={whatsappLink('Hola René, quiero cotizar un proyecto con Imagine & Stamp')}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full py-3.5 bg-[#25D366] text-white rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg"
+                  onClick={() => trackMetaEvent('Contact')}
+                  className="mt-4 w-full py-3.5 bg-secondary text-white rounded-full font-bold text-sm flex items-center justify-center gap-2"
                 >
-                  <MessageCircle size={18} fill="currentColor" />
-                  Escribir a WhatsApp Directo
+                  <MessageCircle size={18} />
+                  Escríbenos por WhatsApp
                 </a>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
-
-      <main className="pt-24 sm:pt-28">
-        {/* ═══════════════════════════════════════════════════════════════
-            HERO PRINCIPAL (Cinematic, Modern, Value-Driven)
-        ═══════════════════════════════════════════════════════════════ */}
-        <section className="relative px-4 sm:px-6 py-12 sm:py-20 max-w-7xl mx-auto overflow-hidden">
-          {/* Subtle Ambient Glow Orbs */}
-          <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-secondary/15 via-primary/5 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
-
-          <div className="text-center max-w-4xl mx-auto">
-            {/* Pill Eyebrow */}
-            <motion.div 
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 bg-white/90 border border-primary/10 px-4 py-1.5 rounded-full shadow-sm mb-6"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-primary/80">
-                Agencia Digital &amp; Estudio Creativo · CDMX
-              </span>
-            </motion.div>
-
-            {/* Titular Principal */}
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="text-4xl sm:text-6xl md:text-7xl font-headline font-black text-primary tracking-tight leading-[1.08] mb-6"
-            >
-              Páginas Web, Menús Digitales y Video con IA{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary via-orange-500 to-amber-500">
-                que multiplican tus ventas.
-              </span>
-            </motion.h1>
-
-            {/* Subtítulo */}
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="text-base sm:text-xl text-primary/70 max-w-2xl mx-auto leading-relaxed mb-10"
-            >
-              Convertimos negocios locales en experiencias digitales que reciben pedidos y clientes directos por WhatsApp.{' '}
-              <strong className="text-primary font-semibold">Un solo pago, sin mensualidades forzosas y con soporte de persona a persona.</strong>
-            </motion.p>
-
-            {/* Botones de Acción (Double-Bezel Architecture) */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto"
-            >
-              <button
-                onClick={() => scrollToSection('menus')}
-                className="w-full sm:w-auto p-1.5 rounded-full bg-primary/5 border border-primary/10 hover:border-secondary/50 transition-all group"
-              >
-                <div className="px-7 py-3.5 bg-primary text-white font-headline font-black text-xs uppercase tracking-wider rounded-full shadow-lg group-hover:bg-[#002244] transition-all flex items-center justify-center gap-3">
-                  <span>Ver Demos en Vivo</span>
-                  <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                    <ArrowRight size={13} />
-                  </div>
-                </div>
-              </button>
-
-              <a
-                href={whatsappLink('Hola René, me interesa cotizar una solución digital para mi negocio')}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => trackMetaEvent('Contact')}
-                className="w-full sm:w-auto px-7 py-4 rounded-full bg-white border border-primary/15 text-primary font-headline font-black text-xs uppercase tracking-wider hover:bg-primary/5 transition-all shadow-sm flex items-center justify-center gap-2"
-              >
-                <MessageCircle size={16} className="text-[#25D366]" fill="currentColor" />
-                <span>Hablar por WhatsApp</span>
-              </a>
-            </motion.div>
-
-            {/* Accesos rápidos a servicios / categorías */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
-              className="mt-8 flex flex-wrap items-center justify-center gap-2 max-w-2xl mx-auto"
-            >
-              <button
-                onClick={() => scrollToSection('apps')}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/90 hover:bg-white border border-primary/10 hover:border-secondary/40 text-primary hover:text-secondary shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5"
-              >
-                <span>📱 Apps para Negocios</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('menus')}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/90 hover:bg-white border border-primary/10 hover:border-secondary/40 text-primary hover:text-secondary shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5"
-              >
-                <span>🍔 Menús QR</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('webs')}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/90 hover:bg-white border border-primary/10 hover:border-secondary/40 text-primary hover:text-secondary shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5"
-              >
-                <span>🌐 Páginas Web</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('tarjetas')}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/90 hover:bg-white border border-primary/10 hover:border-secondary/40 text-primary hover:text-secondary shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5"
-              >
-                <span>📇 Tarjetas Digitales</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('invitaciones')}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/90 hover:bg-white border border-primary/10 hover:border-secondary/40 text-primary hover:text-secondary shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5"
-              >
-                <span>🎬 Video 3D &amp; Invitaciones</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('taller')}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/90 hover:bg-white border border-primary/10 hover:border-secondary/40 text-primary hover:text-secondary shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5"
-              >
-                <span>🖨️ Taller Físico</span>
-              </button>
-            </motion.div>
-          </div>
-
-          {/* ═══════════════════════════════════════════════════════════════
-              BARRA DE CONFIANZA & MÉTRICAS (Social Proof)
-          ═══════════════════════════════════════════════════════════════ */}
-          <div className="mt-16 sm:mt-24 pt-8 border-t border-primary/10">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-              <div className="p-4 rounded-2xl bg-white/60 border border-primary/5">
-                <p className="font-headline font-black text-2xl sm:text-3xl text-primary mb-1">+15 Demos</p>
-                <p className="text-xs font-semibold text-primary/60 uppercase tracking-wider">En Producción Real</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-white/60 border border-primary/5">
-                <p className="font-headline font-black text-2xl sm:text-3xl text-secondary mb-1">0% Comisiones</p>
-                <p className="text-xs font-semibold text-primary/60 uppercase tracking-wider">Tus Ventas Son Tuyas</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-white/60 border border-primary/5">
-                <p className="font-headline font-black text-2xl sm:text-3xl text-primary mb-1">WhatsApp</p>
-                <p className="text-xs font-semibold text-primary/60 uppercase tracking-wider">Pedidos Directos</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-white/60 border border-primary/5">
-                <p className="font-headline font-black text-2xl sm:text-3xl text-emerald-600 mb-1">1 Solo Pago</p>
-                <p className="text-xs font-semibold text-primary/60 uppercase tracking-wider">Sin Rentas Mensuales</p>
-              </div>
-            </div>
-
-            {/* Ticker de Negocios Reales */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-bold text-primary/70">
-              <span className="text-[10px] font-black uppercase tracking-widest text-primary/40 mr-2">Soluciones activas para:</span>
-              <span className="px-3 py-1 rounded-full bg-white border border-primary/10 shadow-2xs">🌮 Takero's CDMX</span>
-              <span className="px-3 py-1 rounded-full bg-white border border-primary/10 shadow-2xs">🐟 Candymar Mariscos</span>
-              <span className="px-3 py-1 rounded-full bg-white border border-primary/10 shadow-2xs">🐺 La Cueva del Lobo</span>
-              <span className="px-3 py-1 rounded-full bg-white border border-primary/10 shadow-2xs">🏋️ Strong Gym Iron City</span>
-              <span className="px-3 py-1 rounded-full bg-white border border-primary/10 shadow-2xs">🍕 Brothers Pizza</span>
-              <span className="px-3 py-1 rounded-full bg-white border border-primary/10 shadow-2xs">⚡ Vicma Laser</span>
-              <span className="px-3 py-1 rounded-full bg-white border border-primary/10 shadow-2xs">🥩 Aaah! Carbón</span>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════════════════
-            BLOQUE 1: MENÚS DIGITALES INTERACTIVOS (PRODUCTO ESTRELLA)
-        ═══════════════════════════════════════════════════════════════ */}
-        <section id="menus" className="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-24">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-100 text-orange-700 text-[11px] font-black uppercase tracking-[0.2em] mb-4">
-                <UtensilsCrossed size={14} />
-                <span>Producto Más Vendido · $1,650 MXN</span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-headline font-black text-primary tracking-tight leading-tight">
-                Menús Digitales QR con Pedidos a WhatsApp
-              </h2>
-              <p className="text-primary/70 text-base sm:text-lg mt-3">
-                Diseñados para taquerías, pizzerías, marisquerías y restaurantes. Tu comensal escanea, personaliza sus salsas o ingredientes y te manda el pedido listo a cocina.
-              </p>
-            </div>
-
-            <div className="shrink-0">
-              <a
-                href={whatsappLink('Hola René, quiero contratar un Menú Digital QR con carrito a WhatsApp por $1,650 MXN')}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 bg-secondary hover:bg-orange-600 text-white font-headline font-black text-xs uppercase tracking-wider px-6 py-4 rounded-full shadow-lg hover:scale-105 transition-all"
-              >
-                <span>Cotizar Menú ($1,650 MXN)</span>
-                <ArrowRight size={14} />
-              </a>
-            </div>
-          </div>
-
-          {/* 3 Pilares del Menú */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <div className="p-6 rounded-3xl bg-white border border-primary/10 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-2xl bg-orange-50 text-secondary flex items-center justify-center mb-4">
-                <Zap size={24} />
-              </div>
-              <h3 className="font-headline font-bold text-lg text-primary mb-2">0% Comisiones por Pedido</h3>
-              <p className="text-sm text-primary/70 leading-relaxed">
-                Olvídate de regalar el 30% a aplicaciones como Uber Eats o DiDi Food. Cada pedido va directo a tu WhatsApp y el dinero entra integro a tu caja.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-3xl bg-white border border-primary/10 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-primary flex items-center justify-center mb-4">
-                <Clock size={24} />
-              </div>
-              <h3 className="font-headline font-bold text-lg text-primary mb-2">Actualización en 1 Minuto</h3>
-              <p className="text-sm text-primary/70 leading-relaxed">
-                ¿Subió el precio de un platillo o se te agotó un ingrediente? Lo modificas en minutos sin tener que volver a gastar en reimpresión de papel.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-3xl bg-white border border-primary/10 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-                <CreditCard size={24} />
-              </div>
-              <h3 className="font-headline font-bold text-lg text-primary mb-2">Cambio en Efectivo y SPEI</h3>
-              <p className="text-sm text-primary/70 leading-relaxed">
-                El cliente calcula cuánto cambio necesita su repartidor o copia tu cuenta CLABE con 1 solo toque para transferirte al instante.
-              </p>
-            </div>
-          </div>
-
-          {/* Grid de Demos Reales en Vivo */}
-          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-primary/10 shadow-sm">
-            <div className="flex items-center justify-between mb-8 pb-4 border-b border-primary/5">
-              <div>
-                <h3 className="font-headline font-black text-xl text-primary">Prueba los Demos en Vivo desde tu Celular</h3>
-                <p className="text-xs text-primary/60">Haz clic en cualquiera para experimentar cómo lo ven los clientes reales:</p>
-              </div>
-              <span className="hidden sm:inline-block text-[11px] font-bold text-secondary uppercase tracking-widest bg-secondary/10 px-3 py-1 rounded-full">
-                Interactive CRO Preview
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {/* Demo 1: Candymar */}
-              <div className="group rounded-2xl border border-primary/10 p-5 hover:border-cyan-400 hover:shadow-xl transition-all flex flex-col justify-between bg-slate-900 text-white">
-                <div>
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-cyan-400/20 text-cyan-300">
-                      Marisquería &amp; Bar
-                    </span>
-                    <span className="text-xs text-cyan-400 font-bold">Dark Cyan Theme</span>
-                  </div>
-                  <h4 className="font-headline font-black text-lg text-white mb-1">Candymar Mariscos</h4>
-                  <p className="text-xs text-slate-300 mb-4">
-                    Estilo marisquería fresca con linograbado, doblez 3D, generador de carta PDF y carrito interactivo.
-                  </p>
-                </div>
-                <a
-                  href="https://candymar.imagineandstamp.site"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-headline font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-                >
-                  <span>Ver Sitio Candymar</span>
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-
-              {/* Demo 2: La Cueva del Lobo */}
-              <div className="group rounded-2xl border border-primary/10 p-5 hover:border-amber-500 hover:shadow-xl transition-all flex flex-col justify-between bg-[#12100E] text-white">
-                <div>
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">
-                      Antojitos &amp; Pulquería
-                    </span>
-                    <span className="text-xs text-amber-400 font-bold">Xochimilco</span>
-                  </div>
-                  <h4 className="font-headline font-black text-lg text-white mb-1">La Cueva del Lobo</h4>
-                  <p className="text-xs text-stone-300 mb-4">
-                    Hero cinemático, curados de pulque, micheladas y antojitos mexicanos con selector de salsa.
-                  </p>
-                </div>
-                <a
-                  href="#/la-cueva-del-lobo"
-                  className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-headline font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-                >
-                  <span>Abrir Demo La Cueva del Lobo</span>
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-
-              {/* Demo 3: Brothers Pizza */}
-              <div className="group rounded-2xl border border-primary/10 p-5 hover:border-rose-500 hover:shadow-xl transition-all flex flex-col justify-between bg-[#141011] text-white">
-                <div>
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300">
-                      Pizzería Artesanal
-                    </span>
-                    <span className="text-xs text-rose-400 font-bold">Horno de Piedra</span>
-                  </div>
-                  <h4 className="font-headline font-black text-lg text-white mb-1">Brothers Pizza</h4>
-                  <p className="text-xs text-zinc-300 mb-4">
-                    Selector de 8 o 18 rebanadas, orilla con queso fundido y personalización de ingredientes.
-                  </p>
-                </div>
-                <a
-                  href="#/brothers-pizza"
-                  className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-headline font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-                >
-                  <span>Abrir Demo Brothers Pizza</span>
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-
-              {/* Demo 4: Strong Gym Iron City */}
-              <div className="group rounded-2xl border border-primary/10 p-5 hover:border-red-600 hover:shadow-xl transition-all flex flex-col justify-between bg-black text-white">
-                <div>
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-red-600/20 text-red-400">
-                      Gym &amp; Suplementos
-                    </span>
-                    <span className="text-xs text-red-500 font-bold">Catálogo Pro</span>
-                  </div>
-                  <h4 className="font-headline font-black text-lg text-white mb-1">Strong Gym Iron City</h4>
-                  <p className="text-xs text-zinc-400 mb-4">
-                    Catálogo de membresías, proteínas, pre-entrenos y barra de shakes al momento.
-                  </p>
-                </div>
-                <a
-                  href="#/strong-gym"
-                  className="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-headline font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-                >
-                  <span>Abrir Demo Strong Gym</span>
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-
-              {/* Demo 5: Aaah! Carbón */}
-              <div className="group rounded-2xl border border-primary/10 p-5 hover:border-amber-600 hover:shadow-xl transition-all flex flex-col justify-between bg-[#141210] text-white">
-                <div>
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-600/20 text-amber-400">
-                      Parrilla &amp; Cortes
-                    </span>
-                    <span className="text-xs text-amber-500 font-bold">120+ Platillos</span>
-                  </div>
-                  <h4 className="font-headline font-black text-lg text-white mb-1">AAAH! Carbón</h4>
-                  <p className="text-xs text-stone-300 mb-4">
-                    Hamburguesas de sirloin, cortes sonorenses y botanas con selector de término de carne.
-                  </p>
-                </div>
-                <a
-                  href="#/aaah-carbon"
-                  className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-headline font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-                >
-                  <span>Abrir Demo Aaah! Carbón</span>
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-
-              {/* Demo 6: Takero's CDMX */}
-              <div className="group rounded-2xl border border-primary/10 p-5 hover:border-emerald-500 hover:shadow-xl transition-all flex flex-col justify-between bg-white text-primary">
-                <div>
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                      Taquería &amp; Combos
-                    </span>
-                    <span className="text-xs text-emerald-600 font-bold">En Producción</span>
-                  </div>
-                  <h4 className="font-headline font-black text-lg text-primary mb-1">Takero's CDMX</h4>
-                  <p className="text-xs text-primary/70 mb-4">
-                    Tacos, alambres, gorditas personalizadas y cálculo automático de costo de empaque.
-                  </p>
-                </div>
-                <a
-                  href="https://takeros-cdmx.imagineandstamp.site"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-headline font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-                >
-                  <span>Ver Sitio Takero's</span>
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════════════════
-            BLOQUE: CREACIÓN DE APLICACIONES PARA NEGOCIOS (PWA)
-        ═══════════════════════════════════════════════════════════════ */}
-        <section id="apps" className="py-16 sm:py-24 bg-gradient-to-b from-[#001833] to-[#002E5D] text-white scroll-mt-24 relative overflow-hidden">
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-            {/* Header de la sección */}
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/20 text-secondary text-[11px] font-black uppercase tracking-[0.2em] mb-4 border border-secondary/30">
-                <Smartphone size={14} />
-                <span>Soluciones para Empresas · Web Apps &amp; PWAs</span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-headline font-black tracking-tight leading-tight text-white mb-4">
-                Creación de Aplicaciones para Negocios
-              </h2>
-              <p className="text-blue-100/80 text-base sm:text-lg leading-relaxed">
-                Tu negocio en la palma de la mano de tus clientes. Conquista más ventas, recibe pedidos directos a tu WhatsApp y fideliza clientes con tu propia app, sin pagar comisiones del 30% a plataformas ni gastar miles de pesos en tiendas de aplicaciones.
-              </p>
-            </div>
-
-            {/* 4 Pilares de Beneficio */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
-              <div className="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
-                  <TrendingUp size={20} />
-                </div>
-                <h4 className="font-headline font-black text-base text-white mb-1">Más Ventas</h4>
-                <p className="text-xs text-blue-200/70">Tu marca visible todos los días en la pantalla de inicio del cliente.</p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <div className="w-10 h-10 rounded-xl bg-secondary/20 text-secondary flex items-center justify-center mb-3">
-                  <Coins size={20} />
-                </div>
-                <h4 className="font-headline font-black text-base text-white mb-1">Cero Comisiones</h4>
-                <p className="text-xs text-blue-200/70">Olvídate del 30% que cobran plataformas; el 100% de la venta es tuyo.</p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center mb-3">
-                  <Smartphone size={20} />
-                </div>
-                <h4 className="font-headline font-black text-base text-white mb-1">Como una app en su celular</h4>
-                <p className="text-xs text-blue-200/70">Tus clientes la agregan a la pantalla de inicio en iPhone o Android, sin descargar nada de una tienda.</p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <div className="w-10 h-10 rounded-xl bg-[#25D366]/20 text-[#25D366] flex items-center justify-center mb-3">
-                  <MessageCircle size={20} />
-                </div>
-                <h4 className="font-headline font-black text-base text-white mb-1">Pedidos a WhatsApp</h4>
-                <p className="text-xs text-blue-200/70">Carrito automatizado y agendador que manda comandas y citas listas.</p>
-              </div>
-            </div>
-
-            {/* Nichos Listos para Entrega Inmediata */}
-            <div className="mb-16">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-secondary block">Adaptado a tu Giro</span>
-                  <h3 className="font-headline font-black text-xl sm:text-2xl text-white">Ideal para todo tipo de negocios</h3>
-                </div>
-                <span className="hidden sm:inline-block text-xs text-blue-200/60 font-bold">Entrega en 48 a 72 horas</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                {/* Nicho 1: Restaurantes */}
-                <div className="p-5 rounded-2xl bg-white/10 border border-white/15 hover:border-secondary transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="w-9 h-9 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center mb-3 text-lg">
-                      🍔
-                    </div>
-                    <h4 className="font-headline font-black text-base text-white mb-1">Restaurantes &amp; Bares</h4>
-                    <p className="text-xs text-blue-100/70 mb-4">
-                      Menú con fotos apetitosas, salsas, combos y pedido directo con dirección y método de pago.
-                    </p>
-                  </div>
-                  <a
-                    href="#menus"
-                    onClick={(e) => { e.preventDefault(); scrollToSection('menus'); }}
-                    className="text-xs font-bold text-secondary hover:text-white flex items-center gap-1.5 transition-colors"
-                  >
-                    <span>Ver demos de comida</span>
-                    <ChevronRight size={14} />
-                  </a>
-                </div>
-
-                {/* Nicho 2: Gym & Fitness */}
-                <div className="p-5 rounded-2xl bg-white/10 border border-white/15 hover:border-red-500 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="w-9 h-9 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center mb-3 text-lg">
-                      🏋️
-                    </div>
-                    <h4 className="font-headline font-black text-base text-white mb-1">Gimnasios &amp; Fitness</h4>
-                    <p className="text-xs text-blue-100/70 mb-4">
-                      Venta de membresías, catálogo de suplementos, barra de batidos y planificador de rutinas.
-                    </p>
-                  </div>
-                  <a
-                    href="#/strong-gym"
-                    className="text-xs font-bold text-red-400 hover:text-white flex items-center gap-1.5 transition-colors"
-                  >
-                    <span>Ver demo Strong Gym</span>
-                    <ChevronRight size={14} />
-                  </a>
-                </div>
-
-                {/* Nicho 3: Clínicas & Veterinarias */}
-                <div className="p-5 rounded-2xl bg-white/10 border border-white/15 hover:border-teal-400 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="w-9 h-9 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center mb-3 text-lg">
-                      🐾
-                    </div>
-                    <h4 className="font-headline font-black text-base text-white mb-1">Clínicas &amp; Mascotas</h4>
-                    <p className="text-xs text-blue-100/70 mb-4">
-                      Agendador de consultas, selector de especie, servicios clínicos y botón pulsante de urgencias.
-                    </p>
-                  </div>
-                  <a
-                    href="#/tarjeta-veterinaria"
-                    className="text-xs font-bold text-teal-300 hover:text-white flex items-center gap-1.5 transition-colors"
-                  >
-                    <span>Ver demo Vita Vet</span>
-                    <ChevronRight size={14} />
-                  </a>
-                </div>
-
-                {/* Nicho 4: Barberías & Belleza */}
-                <div className="p-5 rounded-2xl bg-white/10 border border-white/15 hover:border-amber-400 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center mb-3 text-lg">
-                      💈
-                    </div>
-                    <h4 className="font-headline font-black text-base text-white mb-1">Barberías &amp; Salones</h4>
-                    <p className="text-xs text-blue-100/70 mb-4">
-                      Catálogo de servicios, precios por corte o barba, galería de trabajos y reserva en 1 toque.
-                    </p>
-                  </div>
-                  <a
-                    href="#/tarjeta-barberia"
-                    className="text-xs font-bold text-amber-300 hover:text-white flex items-center gap-1.5 transition-colors"
-                  >
-                    <span>Ver demo Barbería</span>
-                    <ChevronRight size={14} />
-                  </a>
-                </div>
-
-                {/* Nicho 5: Tiendas & Catálogos */}
-                <div className="p-5 rounded-2xl bg-white/10 border border-white/15 hover:border-purple-400 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center mb-3 text-lg">
-                      🛍️
-                    </div>
-                    <h4 className="font-headline font-black text-base text-white mb-1">Tiendas &amp; Catálogos</h4>
-                    <p className="text-xs text-blue-100/70 mb-4">
-                      Ropa, calzado, regalos o refacciones con selector de tallas/colores y carrito directo a WhatsApp.
-                    </p>
-                  </div>
-                  <a
-                    href="#taller"
-                    onClick={(e) => { e.preventDefault(); scrollToSection('taller'); }}
-                    className="text-xs font-bold text-purple-300 hover:text-white flex items-center gap-1.5 transition-colors"
-                  >
-                    <span>Ver catálogo tienda</span>
-                    <ChevronRight size={14} />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* 3 Planes de Aplicaciones Móviles */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-              {/* Plan Básico */}
-              <div className="rounded-3xl p-6 sm:p-8 bg-white/5 border border-white/10 flex flex-col justify-between">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 inline-block mb-4">
-                    Ideal Emprendedores
-                  </span>
-                  <h4 className="text-xl font-headline font-black text-white mb-1">App Menú, Catálogo o Tarjeta</h4>
-                  <div className="text-3xl font-headline font-black text-white mb-4">
-                    Desde $1,650 <span className="text-xs font-normal text-blue-200/60">MXN / pago único</span>
-                  </div>
-                  <ul className="space-y-3 text-xs text-blue-100/80 mb-8">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
-                      <span>Web App interactiva de alta velocidad</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
-                      <span>Hasta 5 secciones o categorías completas</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
-                      <span>Pedidos o citas directas a tu WhatsApp</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
-                      <span>Código QR en alta resolución listo</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
-                      <span>Soporte y asesoría técnica por WhatsApp</span>
-                    </li>
-                  </ul>
-                </div>
-                <a
-                  href={whatsappLink('Hola René, me interesa el Plan Básico de App para mi negocio')}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-headline font-bold text-xs uppercase tracking-wider text-center transition-all border border-white/20"
-                >
-                  Solicitar Plan Básico
-                </a>
-              </div>
-
-              {/* Plan Profesional (Destacado) */}
-              <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-secondary/20 to-secondary/5 border-2 border-secondary shadow-2xl relative flex flex-col justify-between">
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-secondary text-white font-headline font-black text-[10px] uppercase tracking-wider shadow-md">
-                  Recomendado
-                </div>
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-secondary/30 text-amber-200 inline-block mb-4 mt-2">
-                    Negocios en Crecimiento
-                  </span>
-                  <h4 className="text-xl font-headline font-black text-white mb-1">App con Panel de Administración</h4>
-                  <div className="text-3xl font-headline font-black text-secondary mb-4">
-                    Desde $3,490 <span className="text-xs font-normal text-blue-200/60">MXN / pago único</span>
-                  </div>
-                  <ul className="space-y-3 text-xs text-blue-100/90 mb-8">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-secondary shrink-0" />
-                      <span><strong>Panel para cambiar precios y productos</strong> tú mismo</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-secondary shrink-0" />
-                      <span>Historial de pedidos de tus clientes</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-secondary shrink-0" />
-                      <span>Se agrega a la pantalla de inicio con el ícono de tu negocio</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-secondary shrink-0" />
-                      <span>Carrito con opciones, extras y notas</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-secondary shrink-0" />
-                      <span><strong>Dominio propio</strong> (tunegocio.com) el primer año</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-secondary shrink-0" />
-                      <span>Display acrílico QR para tu mostrador</span>
-                    </li>
-                  </ul>
-                </div>
-                <a
-                  href={whatsappLink('Hola René, me interesa el Plan Profesional de App con Panel de Administración para mi negocio')}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full py-3.5 rounded-full bg-secondary hover:bg-amber-500 text-primary font-headline font-black text-xs uppercase tracking-wider text-center shadow-lg transition-all"
-                >
-                  Solicitar Plan Profesional
-                </a>
-              </div>
-
-              {/* Plan Premium / A Medida */}
-              <div className="rounded-3xl p-6 sm:p-8 bg-white/5 border border-white/10 flex flex-col justify-between">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 inline-block mb-4">
-                    Solución Completa
-                  </span>
-                  <h4 className="text-xl font-headline font-black text-white mb-1">App a tu Medida</h4>
-                  <div className="text-2xl font-headline font-black text-white mb-4">
-                    Cotización <span className="text-xs font-normal text-blue-200/60">según proyecto</span>
-                  </div>
-                  <ul className="space-y-3 text-xs text-blue-100/80 mb-8">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-purple-400 shrink-0" />
-                      <span>Múltiples sucursales y puntos de venta</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-purple-400 shrink-0" />
-                      <span>Integración de cobros con tarjeta y SPEI</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-purple-400 shrink-0" />
-                      <span>Módulos de fidelización o cupones de descuento</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-purple-400 shrink-0" />
-                      <span>Pack de displays físicos y stickers para mesas</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-purple-400 shrink-0" />
-                      <span>Capacitación y asesoría continua personalizada</span>
-                    </li>
-                  </ul>
-                </div>
-                <a
-                  href={whatsappLink('Hola René, me interesa cotizar una Aplicación Móvil a la Medida para mi empresa')}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-headline font-bold text-xs uppercase tracking-wider text-center transition-all border border-white/20"
-                >
-                  Cotizar Proyecto a Medida
-                </a>
-              </div>
-            </div>
-
-            {/* Banner CTA WhatsApp */}
-            <div className="mt-12 p-6 rounded-2xl bg-white/10 border border-white/15 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-              <div>
-                <h4 className="font-headline font-black text-lg text-white">¿Tienes dudas de cómo funcionaría para tu negocio?</h4>
-                <p className="text-xs text-blue-200/80 mt-1">Platícanos qué vendes y te mostramos un demo en vivo funcionando en tu celular sin compromiso.</p>
-              </div>
-              <a
-                href={whatsappLink('Hola René, quiero ver un demo de cómo funcionaría una App Móvil para mi giro de negocio')}
-                target="_blank"
-                rel="noreferrer"
-                className="px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-headline font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg transition-all shrink-0"
-              >
-                <MessageCircle size={16} fill="currentColor" />
-                <span>Hablemos de tu App</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════════════════
-            BLOQUE 2: PÁGINAS WEB & LANDINGS COMERCIALES DE ALTO IMPACTO
-        ═══════════════════════════════════════════════════════════════ */}
-        <section id="webs" className="py-16 sm:py-24 bg-white border-y border-primary/5 scroll-mt-24">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-black uppercase tracking-[0.2em] mb-4">
-                  <Globe size={14} />
-                  <span>Desarrollo Web &amp; SEO Local</span>
-                </div>
-                <h2 className="text-3xl sm:text-5xl font-headline font-black text-primary tracking-tight leading-tight mb-6">
-                  Páginas web modernas, rápidas y listas para Google
-                </h2>
-                <p className="text-primary/70 text-base sm:text-lg mb-8 leading-relaxed">
-                  Creamos sitios web a la medida diseñados para generar llamadas y mensajes de compra. Sin plantillas genéricas lentas ni páginas pesadas que tardan 10 segundos en abrir.
-                </p>
-
-                <div className="space-y-4 mb-8">
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 size={16} />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-primary">Carga Ultrarrápida (&lt; 1 segundo)</h4>
-                      <p className="text-xs text-primary/60">Tecnología moderna en React y Vite para que tus clientes no abandonen antes de ver tu producto.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 size={16} />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-primary">Hospedaje Web de Alta Velocidad y Dominio Incluido</h4>
-                      <p className="text-xs text-primary/60">Servidor seguro con certificado SSL y dominio propio. Cero trámites técnicos por tu cuenta; nosotros lo dejamos listo.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 size={16} />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-primary">Correos Corporativos con Tu Marca</h4>
-                      <p className="text-xs text-primary/60">Cuentas profesionales como <strong>contacto@tunegocio.com</strong> o <strong>ventas@tunegocio.com</strong> para proyectar máxima formalidad y confianza.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 size={16} />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-primary">100% Optimizadas para Móvil (iPhone y Android)</h4>
-                      <p className="text-xs text-primary/60">El 90% de tus visitas entra desde un smartphone. Tu página se verá impecable con botones de 1 toque.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle2 size={16} />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-primary">SEO Local y Google Maps Ready</h4>
-                      <p className="text-xs text-primary/60">Estructura Schema Markup y palabras clave pensadas para que los clientes de tu zona te encuentren.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-blue-100 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                      <Server size={16} />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-primary">¿Ya tienes web vieja? Migración &amp; Mantenimiento</h4>
-                      <p className="text-xs text-primary/60">Mudamos tu página actual a nuestros servidores estables, te ahorramos costos y te damos soporte directo por WhatsApp.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <a
-                    href={whatsappLink('Hola René, me interesa cotizar una Página Web o Landing Page profesional')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full sm:w-auto px-7 py-4 rounded-full bg-primary hover:bg-[#002244] text-white font-headline font-black text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all"
-                  >
-                    <span>Cotizar Mi Página Web</span>
-                    <ArrowRight size={14} />
-                  </a>
-                </div>
-              </div>
-
-              {/* Showcase Visual: Vicma Laser & Izta-Popo */}
-              <div className="space-y-6">
-                {/* Caso Vicma Laser */}
-                <div className="p-6 rounded-3xl bg-slate-900 text-white border border-slate-800 shadow-xl relative overflow-hidden group">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                      <Building2 size={18} className="text-orange-500" />
-                      <span className="text-xs font-black uppercase tracking-wider text-orange-400">Landing Industrial B2B</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-slate-400">React + Motion</span>
-                  </div>
-                  <h3 className="font-headline font-black text-2xl mb-2">Vicma Laser</h3>
-                  <p className="text-sm text-slate-300 mb-6">
-                    Landing page de corte láser de fibra óptica y celosías metálicas arquitectónicas con cotizador de planos vía WhatsApp.
-                  </p>
-                  <a
-                    href="#/vicma-laser"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs uppercase tracking-wider transition-colors"
-                  >
-                    <span>Explorar Landing Vicma Laser</span>
-                    <ExternalLink size={13} />
-                  </a>
-                </div>
-
-                {/* Caso Izta-Popo */}
-                <div className="p-6 rounded-3xl bg-emerald-950 text-white border border-emerald-900 shadow-xl relative overflow-hidden">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                      <Globe size={18} className="text-emerald-400" />
-                      <span className="text-xs font-black uppercase tracking-wider text-emerald-400">Portal Ecoturístico &amp; 3D</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-300">Cartografía Satelital</span>
-                  </div>
-                  <h3 className="font-headline font-black text-2xl mb-2">Parque Nacional Izta-Popo</h3>
-                  <p className="text-sm text-emerald-100/80 mb-6">
-                    Plataforma de concientización ambiental, voluntariado, fotografías de alta definición y cartografía 3D.
-                  </p>
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-800/60 text-emerald-200 text-xs font-bold">
-                    <span>Proyecto de Alto Rendimiento</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* ═══════════════════════════════════════════════════════════════
-                TABLA DE PAQUETES Y PRECIOS TRANSPARENTES DE PÁGINAS WEB
-            ═══════════════════════════════════════════════════════════════ */}
-            <div className="mt-16 pt-16 border-t border-primary/10">
-              <div className="text-center max-w-3xl mx-auto mb-12">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-secondary/15 text-secondary text-[11px] font-black uppercase tracking-[0.2em] mb-3">
-                  <Sparkles size={14} />
-                  <span>Paquetes y Precios Transparentes</span>
-                </div>
-                <h3 className="text-2xl sm:text-4xl font-headline font-black text-primary tracking-tight mb-3">
-                  Elige el paquete ideal para tu negocio
-                </h3>
-                <p className="text-primary/70 text-sm sm:text-base leading-relaxed">
-                  Un solo pago, sin mensualidades forzosas. Todos nuestros planes incluyen diseño adaptado a celular, hospedaje web de alta velocidad, certificado SSL y entrega rápida.
-                </p>
-              </div>
-
-              {/* Grid 4 Columnas de Planes */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-                {/* 1. Plan Web Express */}
-                <div className="rounded-3xl p-6 sm:p-7 bg-slate-50 border border-slate-200 flex flex-col justify-between hover:shadow-xl hover:border-primary/20 transition-all">
-                  <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-blue-100 text-blue-800 inline-block mb-4">
-                      Más Rápido · 3 Días
-                    </span>
-                    <h4 className="text-xl font-headline font-black text-primary mb-1">Plan Web Express</h4>
-                    <p className="text-xs text-primary/60 mb-4 min-h-[32px]">Perfecto para profesionistas o negocios que requieren presencia digital en tiempo récord.</p>
-                    <div className="text-3xl font-headline font-black text-primary mb-6 pb-4 border-b border-slate-200">
-                      $1,450 <span className="text-xs font-normal text-primary/60">MXN / pago único</span>
-                    </div>
-                    <ul className="space-y-3 text-xs text-primary/80 mb-8">
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>Formato <strong>One Page</strong> moderno y directo</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span><strong>2 correos profesionales</strong> con tu marca</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>Entrega lista en <strong>3 días hábiles</strong></span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>Optimizado 100% para celular y tablet</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>Botón directo de WhatsApp para cotizaciones</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>Hospedaje web y dominio SSL incluidos (1er año)</span>
-                      </li>
-                    </ul>
-                  </div>
-                  <a
-                    href={whatsappLink('Hola René, me interesa el Plan Web Express de $1,450 MXN para mi negocio')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-3.5 rounded-full bg-primary hover:bg-[#002244] text-white font-headline font-bold text-xs uppercase tracking-wider text-center shadow-md transition-all flex items-center justify-center gap-1.5"
-                  >
-                    <span>Solicitar Plan Express</span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
-
-                {/* 2. Plan Negocio (MÁS POPULAR / RECOMENDADO) */}
-                <div className="rounded-3xl p-6 sm:p-7 bg-white border-2 border-secondary shadow-2xl relative flex flex-col justify-between hover:shadow-orange-500/10 transition-all">
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-secondary text-white font-headline font-black text-[10px] uppercase tracking-wider shadow-md whitespace-nowrap">
-                    ⭐ Más Popular
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-secondary/20 text-secondary inline-block mb-4 mt-2">
-                      Negocios &amp; Pymes
-                    </span>
-                    <h4 className="text-xl font-headline font-black text-primary mb-1">Plan Negocio</h4>
-                    <p className="text-xs text-primary/60 mb-4 min-h-[32px]">Estructura completa con catálogo interactivo enfocada en generar ventas y prospectos.</p>
-                    <div className="text-3xl font-headline font-black text-secondary mb-6 pb-4 border-b border-slate-100">
-                      $1,850 <span className="text-xs font-normal text-primary/60">MXN / pago único</span>
-                    </div>
-                    <ul className="space-y-3 text-xs text-primary/80 mb-8">
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-secondary shrink-0 mt-0.5" />
-                        <span>Hasta <strong>4 secciones personalizadas</strong></span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-secondary shrink-0 mt-0.5" />
-                        <span><strong>Catálogo digital interactivo</strong> de servicios</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-secondary shrink-0 mt-0.5" />
-                        <span><strong>5 cuentas de correo corporativo</strong></span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-secondary shrink-0 mt-0.5" />
-                        <span>Botones de WhatsApp desglosados por servicio</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-secondary shrink-0 mt-0.5" />
-                        <span>Optimización SEO Local para Google Maps</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-secondary shrink-0 mt-0.5" />
-                        <span>Hospedaje de alta velocidad y certificado SSL</span>
-                      </li>
-                    </ul>
-                  </div>
-                  <a
-                    href={whatsappLink('Hola René, me interesa el Plan Negocio de $1,850 MXN para mi empresa')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-3.5 rounded-full bg-secondary hover:bg-orange-600 text-white font-headline font-black text-xs uppercase tracking-wider text-center shadow-lg transition-all flex items-center justify-center gap-1.5"
-                  >
-                    <span>Solicitar Plan Negocio</span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
-
-                {/* 3. Plan Profesional */}
-                <div className="rounded-3xl p-6 sm:p-7 bg-slate-50 border border-slate-200 flex flex-col justify-between hover:shadow-xl hover:border-primary/20 transition-all">
-                  <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-800 inline-block mb-4">
-                      Posicionamiento Google
-                    </span>
-                    <h4 className="text-xl font-headline font-black text-primary mb-1">Plan Profesional</h4>
-                    <p className="text-xs text-primary/60 mb-4 min-h-[32px]">Arquitectura avanzada en Silos y SEO Semántico para dominar búsquedas locales.</p>
-                    <div className="text-3xl font-headline font-black text-primary mb-6 pb-4 border-b border-slate-200">
-                      $2,900 <span className="text-xs font-normal text-primary/60">MXN / pago único</span>
-                    </div>
-                    <ul className="space-y-3 text-xs text-primary/80 mb-8">
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>Hasta <strong>8 secciones estructuradas</strong> (Silos)</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span><strong>SEO Semántico y Schema Markup</strong> Google</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span><strong>10 correos corporativos</strong> para tu equipo</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>Micro-animaciones fluidas con Motion</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>Google Analytics + Meta Pixel instalados</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>Hosting Cloud SSD de alto rendimiento</span>
-                      </li>
-                    </ul>
-                  </div>
-                  <a
-                    href={whatsappLink('Hola René, me interesa el Plan Profesional de $2,900 MXN para mi negocio')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-3.5 rounded-full bg-primary hover:bg-[#002244] text-white font-headline font-bold text-xs uppercase tracking-wider text-center shadow-md transition-all flex items-center justify-center gap-1.5"
-                  >
-                    <span>Solicitar Plan Profesional</span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
-
-                {/* 4. Plan E-Commerce */}
-                <div className="rounded-3xl p-6 sm:p-7 bg-slate-900 text-white border border-slate-800 flex flex-col justify-between hover:shadow-2xl transition-all">
-                  <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 inline-block mb-4">
-                      Ventas 24/7
-                    </span>
-                    <h4 className="text-xl font-headline font-black text-white mb-1">Plan E-Commerce</h4>
-                    <p className="text-xs text-slate-300 mb-4 min-h-[32px]">Tienda en línea completa y automatizada para vender productos las 24 horas del día.</p>
-                    <div className="text-3xl font-headline font-black text-emerald-400 mb-6 pb-4 border-b border-slate-800">
-                      $4,200 <span className="text-xs font-normal text-slate-400">MXN / pago único</span>
-                    </div>
-                    <ul className="space-y-3 text-xs text-slate-200 mb-8">
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                        <span><strong>Carrito de compras</strong> rápido y dinámico</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                        <span><strong>Pagos en línea</strong> (Mercado Pago, Tarjeta, OXXO)</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                        <span>Plataforma 100% autogestionable (stock y fotos)</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                        <span>Alertas y confirmación de pedidos a WhatsApp</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                        <span>Buscador y filtros por categorías</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                        <span>Hospedaje e-commerce seguro con certificado SSL</span>
-                      </li>
-                    </ul>
-                  </div>
-                  <a
-                    href={whatsappLink('Hola René, me interesa el Plan E-Commerce de $4,200 MXN para mi tienda en línea')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-headline font-black text-xs uppercase tracking-wider text-center shadow-lg transition-all flex items-center justify-center gap-1.5"
-                  >
-                    <span>Solicitar Tienda Online</span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
-              </div>
-
-              {/* Banner de Asesoría Personalizada */}
-              <div className="mt-10 p-6 rounded-3xl bg-primary/5 border border-primary/10 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-secondary/20 text-secondary flex items-center justify-center shrink-0">
-                    <ShieldCheck size={24} />
-                  </div>
-                  <div>
-                    <h5 className="font-headline font-black text-base text-primary">¿Tienes requerimientos especiales o dudas sobre qué plan elegir?</h5>
-                    <p className="text-xs text-primary/70 mt-0.5">Te asesoramos sin compromiso por WhatsApp y armamos una propuesta a la medida exacta de tu negocio.</p>
-                  </div>
-                </div>
-                <a
-                  href={whatsappLink('Hola René, quiero asesoría para elegir el paquete de página web adecuado para mi negocio')}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-7 py-3.5 rounded-full bg-primary hover:bg-[#002244] text-white font-headline font-black text-xs uppercase tracking-wider shadow-md shrink-0 transition-all flex items-center justify-center gap-2"
-                >
-                  <MessageCircle size={15} />
-                  <span>Asesoría Directa por WhatsApp</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════════════════
-            BLOQUE 3: VIDEO-INVITACIONES Y VIDEOS 3D CON IA (Viral B2C)
-        ═══════════════════════════════════════════════════════════════ */}
-        <section id="invitaciones" className="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-24">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pink-100 text-pink-700 text-[11px] font-black uppercase tracking-[0.2em] mb-4">
-              <Video size={14} />
-              <span>Video &amp; Animación 3D con Inteligencia Artificial</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-headline font-black text-primary tracking-tight leading-tight">
-              Invitaciones y Videos que Sorprenden a Todos
-            </h2>
-            <p className="text-primary/70 text-base sm:text-lg mt-3">
-              Haz que el cumpleaños o evento de tu pequeño sea inolvidable. Formato vertical 9:16 perfecto para enviar por WhatsApp y publicar en estados o redes.
-            </p>
-          </div>
-
-          {/* 4 Niveles de Invitaciones */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            {/* Nivel 1: Interactiva */}
-            <div className="p-6 rounded-3xl bg-white border border-primary/10 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-primary/40 block mb-2">Opción Rápida</span>
-                <h3 className="font-headline font-black text-xl text-primary mb-1">Interactiva</h3>
-                <p className="font-headline font-black text-3xl text-secondary mb-4">$99 <span className="text-xs font-medium text-primary/40">MXN</span></p>
-                <ul className="space-y-2.5 text-xs text-primary/70 mb-6">
-                  <li className="flex items-center gap-2">✓ Botón directo a WhatsApp</li>
-                  <li className="flex items-center gap-2">✓ Botón ubicación en Google Maps</li>
-                  <li className="flex items-center gap-2">✓ Formato interactivo celular</li>
-                  <li className="flex items-center gap-2">✓ Entrega en 24 horas</li>
-                </ul>
-              </div>
-              <a
-                href={whatsappLink('Hola René, quiero pedir la Invitación Interactiva de $99 MXN')}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full py-3 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary font-bold text-xs uppercase tracking-wider text-center transition-colors"
-              >
-                Pedir por $99 MXN
-              </a>
-            </div>
-
-            {/* Nivel 2: Video Animado */}
-            <div className="p-6 rounded-3xl bg-white border border-primary/10 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-primary/40 block mb-2">Más Popular</span>
-                <h3 className="font-headline font-black text-xl text-primary mb-1">Video Animado</h3>
-                <p className="font-headline font-black text-3xl text-primary mb-4">$399 <span className="text-xs font-medium text-primary/40">MXN</span></p>
-                <ul className="space-y-2.5 text-xs text-primary/70 mb-6">
-                  <li className="flex items-center gap-2">✓ Video vertical HD (1080x1920)</li>
-                  <li className="flex items-center gap-2">✓ Foto del festejado integrada</li>
-                  <li className="flex items-center gap-2">✓ Música y efectos festivos</li>
-                  <li className="flex items-center gap-2">✓ Pase directo y datos claros</li>
-                </ul>
-              </div>
-              <a
-                href={whatsappLink('Hola René, quiero pedir el Video Animado de $399 MXN')}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full py-3 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary font-bold text-xs uppercase tracking-wider text-center transition-colors"
-              >
-                Pedir por $399 MXN
-              </a>
-            </div>
-
-            {/* Nivel 3: Historia Cinemática */}
-            <div className="p-6 rounded-3xl bg-white border border-primary/10 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-primary/40 block mb-2">Efecto WOW</span>
-                <h3 className="font-headline font-black text-xl text-primary mb-1">Historia Cinemática</h3>
-                <p className="font-headline font-black text-3xl text-primary mb-4">$499 <span className="text-xs font-medium text-primary/40">MXN</span></p>
-                <ul className="space-y-2.5 text-xs text-primary/70 mb-6">
-                  <li className="flex items-center gap-2">✓ Estructura mágica en 3 actos</li>
-                  <li className="flex items-center gap-2">✓ Animaciones temáticas avanzadas</li>
-                  <li className="flex items-center gap-2">✓ Resplandor neón y textos dinámicos</li>
-                  <li className="flex items-center gap-2">✓ Locución profesional mexicana</li>
-                </ul>
-              </div>
-              <a
-                href={whatsappLink('Hola René, quiero pedir la Historia Cinemática de $499 MXN')}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full py-3 rounded-xl bg-primary/5 hover:bg-primary/10 text-primary font-bold text-xs uppercase tracking-wider text-center transition-colors"
-              >
-                Pedir por $499 MXN
-              </a>
-            </div>
-
-            {/* Nivel 4: Protagonista 3D + Canción */}
-            <div className="p-6 rounded-3xl bg-gradient-to-b from-primary to-[#001833] text-white border border-primary shadow-xl flex flex-col justify-between relative overflow-hidden">
-              <div className="absolute top-3 right-3 bg-secondary text-white px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest">
-                Exclusivo
-              </div>
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-white/60 block mb-2">Estilo Pixar 3D</span>
-                <h3 className="font-headline font-black text-xl text-white mb-1">Protagonista 3D</h3>
-                <p className="font-headline font-black text-3xl text-secondary mb-4">$699 <span className="text-xs font-medium text-white/60">MXN</span></p>
-                <ul className="space-y-2.5 text-xs text-white/80 mb-6">
-                  <li className="flex items-center gap-2">★ Su rostro en personaje 3D Pixar</li>
-                  <li className="flex items-center gap-2">★ Canción original con su nombre</li>
-                  <li className="flex items-center gap-2">★ Lip-Sync (el personaje habla)</li>
-                  <li className="flex items-center gap-2">★ Recuerdo inolvidable para siempre</li>
-                </ul>
-              </div>
-              <a
-                href={whatsappLink('Hola René, me interesa la Invitación Protagonista 3D con Canción Original por $699 MXN')}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full py-3 rounded-xl bg-secondary hover:bg-orange-600 text-white font-headline font-black text-xs uppercase tracking-wider text-center shadow-lg transition-colors"
-              >
-                Pedir 3D por $699 MXN
-              </a>
-            </div>
-          </div>
-
-          <div className="text-center">
-            <a
-              href="#/videoinvitaciones"
-              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white border border-primary/15 text-primary font-headline font-black text-xs uppercase tracking-wider hover:bg-primary/5 transition-all shadow-sm"
-            >
-              <span>Ver Catálogo Completo y Muestras de Video</span>
-              <ArrowRight size={14} className="text-secondary" />
-            </a>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════════════════
-            BLOQUE 4: TARJETAS DIGITALES INTERACTIVAS (Smart vCards)
-        ═══════════════════════════════════════════════════════════════ */}
-        <section id="tarjetas" className="py-16 sm:py-24 bg-white border-y border-primary/5 scroll-mt-24">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-purple-700 text-[11px] font-black uppercase tracking-[0.2em] mb-4">
-                  <Smartphone size={14} />
-                  <span>Smart Link in Bio &amp; Agendador</span>
-                </div>
-                <h2 className="text-3xl sm:text-5xl font-headline font-black text-primary tracking-tight leading-tight">
-                  Tarjetas Digitales para Barberías, Veterinarias y Profesionistas
-                </h2>
-                <p className="text-primary/70 text-base sm:text-lg mt-3">
-                  Reemplaza el papel por una tarjeta inteligente interactiva. Permite a tus clientes agendar cita por WhatsApp, ver tus precios, encontrar tu ubicación y guardar tu contacto en 1 toque.
-                </p>
-              </div>
-
-              <div className="shrink-0">
-                <a
-                  href={whatsappLink('Hola René, me interesa crear una Tarjeta Digital Interactiva para mi negocio')}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 bg-primary hover:bg-[#002244] text-white font-headline font-black text-xs uppercase tracking-wider px-6 py-4 rounded-full shadow-lg transition-all"
-                >
-                  <span>Crear Mi Tarjeta Digital</span>
-                  <ArrowRight size={14} />
-                </a>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Tarjeta Barbería Gentleman's Cut */}
-              <div className="p-8 rounded-3xl bg-[#0F0E0D] text-white border border-stone-800 shadow-xl flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/20 text-amber-400">
-                      Barbería &amp; Estética
-                    </span>
-                    <Scissors size={20} className="text-amber-500" />
-                  </div>
-                  <h3 className="font-headline font-black text-2xl mb-2">Gentleman's Cut Barbería</h3>
-                  <p className="text-sm text-stone-300 mb-6">
-                    Agendador de citas con selector de servicio (corte clásico, barba con navaja, tinte, facial), elección de barbero y confirmación automática por WhatsApp.
-                  </p>
-                </div>
-                <a
-                  href="#/tarjeta-barberia"
-                  className="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-headline font-black text-xs uppercase tracking-wider text-center transition-colors flex items-center justify-center gap-2"
-                >
-                  <span>Probar Demo Tarjeta Barbería</span>
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-
-              {/* Tarjeta Veterinaria Vita Vet */}
-              <div className="p-8 rounded-3xl bg-[#082220] text-white border border-teal-800 shadow-xl flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-teal-400/20 text-teal-300">
-                      Clínica Veterinaria &amp; Urgencias
-                    </span>
-                    <Stethoscope size={20} className="text-teal-400" />
-                  </div>
-                  <h3 className="font-headline font-black text-2xl mb-2">Vita Vet Clínica</h3>
-                  <p className="text-sm text-teal-100/80 mb-6">
-                    Selector de mascota (perro o gato), botón pulsante de Urgencias 24/7 directo a llamada y lista de 8 servicios clínicos detallados.
-                  </p>
-                </div>
-                <a
-                  href="#/tarjeta-veterinaria"
-                  className="w-full py-3.5 rounded-2xl bg-teal-400 hover:bg-teal-300 text-teal-950 font-headline font-black text-xs uppercase tracking-wider text-center transition-colors flex items-center justify-center gap-2"
-                >
-                  <span>Probar Demo Tarjeta Veterinaria</span>
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════════════════
-            BLOQUE 5: TALLER FÍSICO & MATERIALES (SOLUCIÓN 360°)
-        ═══════════════════════════════════════════════════════════════ */}
-        <section id="taller" className="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-24">
-          <div className="bg-gradient-to-br from-primary via-[#002244] to-[#001833] text-white rounded-3xl p-8 sm:p-14 shadow-2xl relative overflow-hidden">
-            {/* Ambient Background Blur */}
-            <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="max-w-3xl mb-10 relative z-10">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-secondary text-[11px] font-black uppercase tracking-[0.2em] mb-4">
-                <Printer size={14} />
-                <span>Del Mundo Digital al Físico · Taller Propio</span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-headline font-black text-white tracking-tight leading-tight mb-4">
-                Taller de Impresión, Sublimación y Vinil de Uso Rudo
-              </h2>
-              <p className="text-white/80 text-base sm:text-lg leading-relaxed">
-                No somos una agencia que solo te envía un link y se desentiende. En Imagine &amp; Stamp contamos con maquinaria propia de sublimación, DTF textil, vinil laminado y corte para fabricar los materiales que tu negocio necesita para operar.
-              </p>
-            </div>
-
-            {/* 4 Soluciones Físicas */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10 relative z-10">
-              <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-                <span className="text-2xl mb-2 block">🏷️</span>
-                <h4 className="font-bold text-white text-base mb-1">Stickers QR para Mesas</h4>
-                <p className="text-xs text-white/70">Vinil laminado resistente a derrames de agua, grasa, alcohol y limpieza continua.</p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-                <span className="text-2xl mb-2 block">💳</span>
-                <h4 className="font-bold text-white text-base mb-1">Displays de Acrílico</h4>
-                <p className="text-xs text-white/70">Porta-menús y códigos QR para barra, mostrador y recepción listos para exhibir.</p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-                <span className="text-2xl mb-2 block">👕</span>
-                <h4 className="font-bold text-white text-base mb-1">DTF Textil &amp; Uniformes</h4>
-                <p className="text-xs text-white/70">Playeras, mandiles y gorras de alta duración para el personal de tu restaurante o negocio.</p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-                <span className="text-2xl mb-2 block">🎒</span>
-                <h4 className="font-bold text-white text-base mb-1">Etiquetas Escolares</h4>
-                <p className="text-xs text-white/70">Stickers y etiquetas termoadhesivas resistentes a lavadora y microondas.</p>
-              </div>
-            </div>
-
-            {/* Botón para desplegar catálogo físico o cotizar */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 relative z-10 pt-4 border-t border-white/10">
-              <button
-                onClick={() => setShowPhysicalCatalog(!showPhysicalCatalog)}
-                className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-secondary hover:bg-orange-600 text-white font-headline font-black text-xs uppercase tracking-wider shadow-lg transition-all flex items-center justify-center gap-2"
-              >
-                <Layers size={16} />
-                <span>{showPhysicalCatalog ? 'Ocultar Catálogo de Artículos' : 'Explorar Catálogo de Artículos y Regalos Físicos'}</span>
-              </button>
-
-              <a
-                href={whatsappLink('Hola René, me interesa cotizar material impreso, stickers QR o DTF con Imagine & Stamp')}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-headline font-black text-xs uppercase tracking-wider transition-all text-center"
-              >
-                Cotizar Materiales por WhatsApp
-              </a>
-            </div>
-          </div>
-
-          {/* ═══════════════════════════════════════════════════════════════
-              CATÁLOGO FÍSICO INTERACTIVO (Desplegable sin estorbar)
-          ═══════════════════════════════════════════════════════════════ */}
-          <AnimatePresence>
-            {showPhysicalCatalog && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="mt-8 bg-white rounded-3xl p-6 sm:p-10 border border-primary/10 shadow-lg"
-              >
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-                  <div>
-                    <h3 className="font-headline font-black text-2xl text-primary">Catálogo de Artículos y Personalización</h3>
-                    <p className="text-xs text-primary/60">Selecciona productos físicos para agregar a tu pedido con envío o entrega:</p>
-                  </div>
-
-                  {/* Buscador interno */}
-                  <div className="relative w-full md:w-72">
-                    <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-primary/40" />
-                    <input
-                      type="text"
-                      value={catalogSearch}
-                      onChange={(e) => setCatalogSearch(e.target.value)}
-                      placeholder="Buscar playeras, tazas, stickers..."
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-primary/5 text-xs font-medium border border-primary/10 focus:outline-none focus:border-secondary"
-                    />
-                  </div>
-                </div>
-
-                {/* Categorías filtro */}
-                <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-4 mb-6">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => setSelectedPhysicalCat(cat.id)}
-                      className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 transition-all ${
-                        selectedPhysicalCat === cat.id
-                          ? 'bg-primary text-white shadow-sm'
-                          : 'bg-primary/5 text-primary/70 hover:bg-primary/10'
-                      }`}
-                    >
-                      {cat.name}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Masonry / Grid de Productos */}
-                {filteredPhysicalProducts.length > 0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                    {filteredPhysicalProducts.slice(0, 12).map((prod) => (
-                      <div key={prod.id} className="bg-[#F9F7F2] rounded-2xl p-3 border border-primary/10 flex flex-col justify-between group">
-                        <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-white">
-                          <img 
-                            src={prod.image} 
-                            alt={prod.name} 
-                            loading="lazy" 
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform" 
-                          />
-                          <button
-                            onClick={() => toggleFavorite(prod.id)}
-                            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-accent-magenta shadow-sm"
-                          >
-                            <Heart size={16} fill={favorites.includes(prod.id) ? "currentColor" : "none"} />
-                          </button>
-                        </div>
-                        <div>
-                          <h4 className="font-headline font-bold text-xs text-primary truncate mb-1">{prod.name}</h4>
-                          <p className="text-[10px] text-primary/60 line-clamp-1 mb-3">{prod.description}</p>
-                          <div className="flex items-center justify-between mt-auto">
-                            <span className="font-headline font-black text-sm text-primary">${prod.price} MXN</span>
-                            <button
-                              onClick={() => addToCart(prod)}
-                              className="p-2 rounded-lg bg-secondary hover:bg-orange-600 text-white transition-colors"
-                              title="Agregar al carrito"
-                            >
-                              <Plus size={14} />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-12 text-primary/40 text-sm">
-                    No se encontraron artículos con ese criterio.
-                  </div>
-                )}
               </motion.div>
             )}
           </AnimatePresence>
-        </section>
+        </header>
 
-        {/* ═══════════════════════════════════════════════════════════════
-            BLOQUE 6: PREGUNTAS FRECUENTES (FAQ)
-        ═══════════════════════════════════════════════════════════════ */}
-        <section id="faq" className="py-16 sm:py-24 bg-white border-y border-primary/5 scroll-mt-24">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6">
-            <div className="text-center mb-12">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/5 text-primary text-[11px] font-black uppercase tracking-[0.2em] mb-4">
-                <HelpCircle size={14} />
-                <span>Preguntas Frecuentes</span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-headline font-black text-primary tracking-tight leading-tight">
-                Resolvemos todas tus dudas
-              </h2>
-            </div>
+        <main className="pt-16 sm:pt-[72px]">
+          {/* ── Hero ─────────────────────────────────────────────── */}
+          <section ref={heroRef} className="relative overflow-hidden">
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 pt-12 sm:pt-20 pb-16 sm:pb-24 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-8 items-center">
+              <div>
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: EASE }}
+                  className="flex items-center gap-2 text-sm font-semibold text-primary/60 mb-5"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
+                  Estudio digital y taller en CDMX · Trabajamos para todo México
+                </motion.p>
 
-            <div className="space-y-4">
-              {faqs.map((faq, index) => {
-                const isOpen = openFaqIndex === index;
-                return (
-                  <div 
-                    key={index}
-                    className="border border-primary/10 rounded-2xl overflow-hidden transition-all bg-[#F9F7F2]"
+                <motion.h1
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, ease: EASE, delay: 0.06 }}
+                  className="font-headline font-extrabold text-primary tracking-[-0.03em] leading-[1.02] text-[2.6rem] sm:text-6xl lg:text-[4.4rem]"
+                >
+                  Tus clientes piden. <br className="hidden sm:block" />
+                  <span className="text-secondary">Tú lo recibes en WhatsApp.</span>
+                </motion.h1>
+
+                <motion.p
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, ease: EASE, delay: 0.12 }}
+                  className="mt-6 text-lg sm:text-xl text-primary/75 leading-relaxed max-w-xl"
+                >
+                  Hacemos menús digitales, agendas de citas y páginas web para negocios locales.
+                  Pagas una vez, sin comisión por pedido, y hablas directo con quien lo hace.
+                </motion.p>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, ease: EASE, delay: 0.18 }}
+                  className="mt-9 flex flex-col sm:flex-row gap-3"
+                >
+                  <a
+                    href="#/demos"
+                    className="group inline-flex items-center justify-center gap-2 bg-secondary hover:bg-[#E67E00] text-white px-7 py-4 rounded-full font-bold text-base transition-colors duration-200"
                   >
-                    <button
-                      onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                      className="w-full text-left px-6 py-5 flex items-center justify-between gap-4 font-headline font-bold text-sm sm:text-base text-primary hover:text-secondary transition-colors"
-                    >
-                      <span>{faq.q}</span>
-                      <ChevronRight 
-                        size={18} 
-                        className={`text-primary/40 shrink-0 transition-transform ${isOpen ? 'rotate-90 text-secondary' : ''}`} 
-                      />
-                    </button>
-                    <AnimatePresence>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="px-6 pb-5 text-sm text-primary/70 leading-relaxed border-t border-primary/5 bg-white pt-4"
-                        >
-                          {faq.a}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    Prueba un demo en tu celular
+                    <ArrowRight size={18} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </a>
+                  <a
+                    href={whatsappLink('Hola René, vengo de la página y quiero saber cómo funcionaría para mi negocio')}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => trackMetaEvent('Contact')}
+                    className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full font-bold text-base text-primary border border-primary/20 hover:border-primary/40 hover:bg-white transition-colors duration-200"
+                  >
+                    <MessageCircle size={18} className="text-[#25D366]" />
+                    Escríbenos
+                  </a>
+                </motion.div>
+
+                <motion.ul
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6, delay: 0.3 }}
+                  className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-primary/70"
+                >
+                  {['Un solo pago', '0% de comisión por pedido', 'Ves tu demo antes de pagar'].map((t) => (
+                    <li key={t} className="flex items-center gap-2">
+                      <Check size={16} className="text-secondary" strokeWidth={3} />
+                      {t}
+                    </li>
+                  ))}
+                </motion.ul>
+              </div>
+
+              {/* Celulares con demos reales */}
+              <div className="relative h-[520px] sm:h-[600px] lg:h-[640px]">
+                <motion.div style={{ y: backY }} className="absolute right-[2%] sm:right-[12%] lg:right-[2%] top-10 w-[190px] sm:w-[230px] rotate-[6deg] opacity-95">
+                  <Phone src="/img-demos/demo-barberia.webp" alt="Demo de agenda de citas para barbería" />
+                </motion.div>
+
+                <motion.div
+                  style={{ y: frontY }}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}
+                  className="absolute left-[4%] sm:left-[18%] lg:left-[8%] top-0 w-[230px] sm:w-[270px] -rotate-[3deg]"
+                >
+                  <Phone alt="Demo de menú digital de taquería">
+                    <img
+                      src="/img-demos/demo-taqueria-full.webp"
+                      alt="Menú digital de taquería desplazándose"
+                      className="phone-autoscroll w-full h-auto"
+                    />
+                  </Phone>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.5, ease: EASE, delay: 1.1 }}
+                  className="absolute left-0 sm:left-[6%] lg:left-[-4%] bottom-6 sm:bottom-10 w-[250px] rounded-2xl bg-white shadow-[0_20px_40px_-15px_rgba(0,46,93,0.35)] border border-primary/[0.08] p-4"
+                >
+                  <div className="flex items-center gap-2.5 mb-2.5">
+                    <span className="h-8 w-8 rounded-full bg-[#25D366] flex items-center justify-center">
+                      <MessageCircle size={16} className="text-white" />
+                    </span>
+                    <div className="leading-tight">
+                      <p className="text-[13px] font-bold text-primary">Pedido nuevo</p>
+                      <p className="text-[11px] text-primary/50">Taquería El Trompo · demo</p>
+                    </div>
                   </div>
-                );
-              })}
+                  <p className="text-[13px] text-primary/80 leading-snug">
+                    2 × Taco al Pastor · $60<br />1 × Agua de Horchata · $28
+                  </p>
+                  <p className="mt-2 pt-2 border-t border-primary/[0.08] text-[13px] font-bold text-primary flex justify-between">
+                    <span>Total</span><span>$88</span>
+                  </p>
+                </motion.div>
+              </div>
             </div>
-          </div>
-        </section>
 
-        {/* Enlaces a las páginas de servicio estáticas (public/<slug>/, generadas con scripts/generar-paginas-seo.mjs) */}
-        <nav aria-label="Servicios" className="pt-16 sm:pt-24 px-4 sm:px-6 max-w-5xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-headline font-black text-primary tracking-tight text-center mb-6">
-            Conoce cada servicio a detalle
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {[
-              ['Páginas web', '/paginas-web/'],
-              ['Apps para negocios', '/aplicaciones-para-negocios/'],
-              ['Menús digitales QR', '/menu-digital/'],
-              ['Invitaciones digitales', '/invitaciones-digitales/'],
-              ['Tarjetas digitales', '/tarjetas-digitales/'],
-              ['Hosting y dominio', '/hosting-y-dominio/'],
-            ].map(([label, href]) => (
-              <a
-                key={href}
-                href={href}
-                className="px-4 py-4 rounded-2xl bg-white border border-primary/10 text-center font-headline font-bold text-sm text-primary hover:border-secondary hover:text-secondary transition-colors"
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-        </nav>
+            <div className="border-y border-primary/[0.08] bg-white/50">
+              <div className="max-w-7xl mx-auto px-5 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 text-[15px]">
+                <span className="text-primary/50 shrink-0">En uso hoy:</span>
+                <div className="flex flex-wrap gap-x-6 gap-y-1 font-headline font-bold text-primary/80">
+                  <a href="https://takeros-cdmx.imagineandstamp.site" target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors">Takero's CDMX</a>
+                  <a href="https://candymar.imagineandstamp.site" target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors">Candymar Seafood &amp; Grill</a>
+                  <span>Conocimiento de la Montaña · Izta-Popo</span>
+                </div>
+              </div>
+            </div>
+          </section>
 
-        {/* ═══════════════════════════════════════════════════════════════
-            BLOQUE 7: LLAMADO A LA ACCIÓN FINAL (CRO)
-        ═══════════════════════════════════════════════════════════════ */}
-        <section className="py-16 sm:py-24 px-4 sm:px-6 max-w-5xl mx-auto text-center">
-          <div className="p-8 sm:p-14 rounded-3xl bg-primary text-white shadow-2xl relative overflow-hidden">
-            <div className="max-w-2xl mx-auto relative z-10">
-              <span className="text-secondary font-black text-xs uppercase tracking-[0.2em] block mb-3">
-                ¿Listo para modernizar tu negocio?
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-headline font-black tracking-tight leading-tight mb-6">
-                Hablemos por WhatsApp y arranquemos tu proyecto hoy
+          {/* ── Servicios (mosaico) ───────────────────────────────── */}
+          <section id="servicios" className="scroll-mt-20 max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
+            <Reveal className="max-w-2xl mb-12">
+              <h2 className="font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">
+                Lo que hacemos
               </h2>
-              <p className="text-white/80 text-base sm:text-lg mb-8 leading-relaxed">
-                Sin intermediarios, sin cotizaciones complicadas. Cuéntanos qué necesita tu negocio y te asesoramos directamente para entregarte la mejor solución.
-              </p>
+              <p className="mt-4 text-lg text-primary/70">Todo pensado para el celular de tu cliente y para que el pedido o la cita llegue a tu WhatsApp.</p>
+            </Reveal>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              {/* Menús: tarjeta grande */}
+              <Reveal className="lg:col-span-2 lg:row-span-2">
+                <article id="menus" className="scroll-mt-24 h-full rounded-[28px] bg-primary text-white overflow-hidden grid sm:grid-cols-2">
+                  <div className="p-8 sm:p-10 flex flex-col">
+                    <p className="text-sm font-semibold text-secondary">Lo que más nos piden</p>
+                    <h3 className="mt-3 font-headline font-extrabold text-3xl sm:text-[2.5rem] leading-[1.05] tracking-[-0.02em]">
+                      Menú digital con pedidos a WhatsApp
+                    </h3>
+                    <p className="mt-4 text-white/75 leading-relaxed">
+                      Tu cliente escanea el QR, elige salsas y extras, y el pedido te llega ordenado. Sin pagar el 30% a las apps de reparto.
+                    </p>
+                    <ul className="mt-6 space-y-2.5 text-[15px] text-white/85">
+                      {['Cambias precios sin volver a imprimir', 'Calcula el cambio o copia tu CLABE', 'Taquerías, pizzerías, cafeterías y más'].map((t) => (
+                        <li key={t} className="flex gap-2.5"><Check size={18} className="text-secondary shrink-0 mt-0.5" />{t}</li>
+                      ))}
+                    </ul>
+                    <div className="mt-auto pt-8 flex flex-wrap items-center gap-4">
+                      <p className="font-headline font-extrabold text-3xl">$1,650 <span className="text-base font-semibold text-white/60">un solo pago</span></p>
+                      <a href="/menu-digital/" className="inline-flex items-center gap-1.5 text-sm font-bold text-white hover:text-secondary transition-colors">
+                        Ver detalles <ArrowUpRight size={16} />
+                      </a>
+                    </div>
+                  </div>
+                  <div className="relative min-h-[380px] sm:min-h-0 bg-gradient-to-br from-[#0A3A6E] to-[#001F3F]">
+                    <div className="absolute left-[8%] top-10 w-[46%] -rotate-[4deg]">
+                      <Phone src="/img-demos/demo-antojitos.webp" alt="Demo de menú de antojitos" />
+                    </div>
+                    <div className="absolute right-[6%] top-24 w-[46%] rotate-[5deg]">
+                      <Phone src="/img-demos/demo-menu.webp" alt="Demo de menú de hamburguesas" />
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+
+              {[
+                { id: 'apps', title: 'Agenda de citas', text: 'Barberías, consultorios, salones y gimnasios. Tu cliente elige servicio, día y hora.', price: 'Desde $1,450', img: '/img-demos/demo-barberia.webp', href: '/agenda-de-citas/' },
+                { id: 'webs', title: 'Páginas web', text: 'Rápidas, hechas para el celular y listas para que te encuentren en Google.', price: 'Desde $1,450', img: '/img-demos/web-gym-desktop.webp', href: '/paginas-web/', wide: true },
+                { id: 'tarjetas', title: 'Tarjetas digitales', text: 'Tus servicios, precios, ubicación y contacto en un link o una tarjeta NFC.', price: 'Desde $450', img: '/img-demos/tarjeta-veterinaria.webp', href: '/tarjetas-digitales/' },
+                { id: 'invitaciones', title: 'Invitaciones y video 3D', text: 'Para cumpleaños y fiestas, listas para mandar por WhatsApp.', price: 'Desde $99', img: '/img-demos/videoinvitaciones.webp', href: '#/videoinvitaciones' },
+              ].map((s, i) => (
+                <Reveal key={s.id} delay={0.05 * i}>
+                  <a href={s.href} id={s.id} className="group scroll-mt-24 block h-full rounded-[28px] bg-white border border-primary/[0.08] overflow-hidden hover:shadow-[0_20px_40px_-20px_rgba(0,46,93,0.3)] transition-shadow duration-300">
+                    <div className="relative h-48 bg-[#EEF1F5] overflow-hidden">
+                      <img
+                        src={s.img}
+                        alt={s.title}
+                        loading="lazy"
+                        className={`absolute left-1/2 -translate-x-1/2 top-6 rounded-t-2xl shadow-lg object-cover object-top transition-transform duration-500 ease-out group-hover:-translate-y-1.5 ${s.wide ? 'w-[88%]' : 'w-[52%]'}`}
+                      />
+                    </div>
+                    <div className="p-6">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-headline font-extrabold text-xl text-primary">{s.title}</h3>
+                        <ArrowUpRight size={20} className="text-primary/30 group-hover:text-secondary transition-colors shrink-0" />
+                      </div>
+                      <p className="mt-2 text-[15px] text-primary/70 leading-relaxed">{s.text}</p>
+                      <p className="mt-4 font-headline font-bold text-primary">{s.price}</p>
+                    </div>
+                  </a>
+                </Reveal>
+              ))}
+
+              <Reveal delay={0.2}>
                 <a
-                  href={whatsappLink('Hola René, me gustaría platicar contigo sobre un proyecto para mi negocio')}
+                  href={whatsappLink('Hola René, necesito algo a la medida para mi negocio')}
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => trackMetaEvent('Contact')}
-                  className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-headline font-black text-xs uppercase tracking-wider shadow-lg hover:scale-105 transition-all flex items-center justify-center gap-2"
+                  className="group h-full min-h-[260px] rounded-[28px] bg-secondary text-white p-7 flex flex-col justify-between"
                 >
-                  <MessageCircle size={18} fill="currentColor" />
-                  <span>Escribir a WhatsApp (56 5046 9993)</span>
+                  <div>
+                    <h3 className="font-headline font-extrabold text-2xl leading-tight">¿Necesitas algo distinto?</h3>
+                    <p className="mt-3 text-[15px] text-white/90 leading-relaxed">
+                      Punto de venta para tu mostrador, catálogo con panel, varias sucursales o una app a tu medida.
+                    </p>
+                  </div>
+                  <span className="mt-6 inline-flex items-center gap-2 font-bold">
+                    Cotización según tu negocio <ArrowRight size={18} className="transition-transform duration-200 group-hover:translate-x-1" />
+                  </span>
                 </a>
+              </Reveal>
+            </div>
+          </section>
+
+          {/* ── Demos ─────────────────────────────────────────────── */}
+          <section className="bg-[#0B1B2E] text-white py-20 sm:py-28 overflow-hidden">
+            <div className="max-w-7xl mx-auto px-5 sm:px-6">
+              <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+                <div className="max-w-xl">
+                  <h2 className="font-headline font-extrabold text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">
+                    Pruébalos antes de decidir
+                  </h2>
+                  <p className="mt-4 text-lg text-white/70">Son demos que funcionan de verdad. Ábrelos en tu celular, agrega al carrito, agenda una cita.</p>
+                </div>
+                <a href="#/demos" className="inline-flex items-center gap-2 text-base font-bold text-secondary hover:text-white transition-colors shrink-0">
+                  Ver todos los demos <ArrowRight size={18} />
+                </a>
+              </Reveal>
+            </div>
+
+            <div
+              className="flex gap-5 overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-4"
+              style={{ paddingInline: EDGE, scrollPaddingInline: EDGE }}
+            >
+              {SERVICIOS_DEMOS.map((d, i) => (
+                <motion.a
+                  key={d.img}
+                  href={d.route}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, ease: EASE, delay: Math.min(i, 5) * 0.06 }}
+                  className="group snap-start shrink-0 w-[200px] sm:w-[220px]"
+                >
+                  <Phone src={`/img-demos/${d.img}.webp`} alt={`Demo ${d.name}`} className="transition-transform duration-300 ease-out group-hover:-translate-y-2" />
+                  <p className="mt-4 text-sm text-white/50">{d.giro}</p>
+                  <p className="font-headline font-bold text-white group-hover:text-secondary transition-colors">{d.name}</p>
+                </motion.a>
+              ))}
+            </div>
+          </section>
+
+          {/* ── Cómo trabajamos ───────────────────────────────────── */}
+          <section className="max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
+            <Reveal>
+              <h2 className="font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05] max-w-2xl">
+                Así trabajamos contigo
+              </h2>
+            </Reveal>
+            <ol className="mt-12 grid md:grid-cols-3 gap-10 md:gap-8">
+              {[
+                ['Nos mandas tu información', 'Por WhatsApp: tu menú o lista de servicios, tu logo y tu número. Nada más.'],
+                ['Te mostramos tu demo', 'En menos de 3 días lo ves funcionando en tu celular, con tus productos y tus precios.'],
+                ['Te gusta y lo publicamos', 'Das el 50% de anticipo, hacemos los ajustes y te entregamos tu link y tu QR.'],
+              ].map(([t, d], i) => (
+                <Reveal key={t} delay={i * 0.08}>
+                  <li className="border-t-2 border-primary pt-6">
+                    <span className="font-headline font-extrabold text-6xl text-secondary/90 leading-none">{i + 1}</span>
+                    <h3 className="mt-4 font-headline font-extrabold text-2xl text-primary">{t}</h3>
+                    <p className="mt-2 text-[17px] text-primary/70 leading-relaxed">{d}</p>
+                  </li>
+                </Reveal>
+              ))}
+            </ol>
+          </section>
+
+          {/* ── Precios con pestañas ─────────────────────────────── */}
+          <section id="precios" className="scroll-mt-20 bg-white border-y border-primary/[0.06] py-20 sm:py-28">
+            <div className="max-w-7xl mx-auto px-5 sm:px-6">
+              <Reveal className="max-w-2xl">
+                <h2 className="font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">Precios claros</h2>
+                <p className="mt-4 text-lg text-primary/70">Un solo pago, sin mensualidades obligatorias. Precios en pesos mexicanos.</p>
+              </Reveal>
+
+              <div role="tablist" aria-label="Tipo de servicio" className="mt-10 flex gap-2 overflow-x-auto hide-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0">
+                {PRECIOS.map((t) => (
+                  <button
+                    key={t.id}
+                    role="tab"
+                    aria-selected={priceTab === t.id}
+                    onClick={() => setPriceTab(t.id)}
+                    className={`shrink-0 px-5 py-2.5 rounded-full text-[15px] font-semibold transition-colors duration-200 ${
+                      priceTab === t.id ? 'bg-primary text-white' : 'bg-primary/[0.05] text-primary/70 hover:bg-primary/10'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25, ease: EASE }}
+                >
+                  <p className="mt-6 text-primary/70 max-w-2xl">{tab.intro}</p>
+                  <div className={`mt-8 grid gap-5 sm:grid-cols-2 ${tab.plans.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+                    {tab.plans.map((p) => (
+                      <div
+                        key={p.name}
+                        className={`relative rounded-3xl p-7 flex flex-col ${p.featured ? 'bg-primary text-white' : 'bg-[#F9F7F2] text-primary border border-primary/[0.08]'}`}
+                      >
+                        {p.featured && (
+                          <span className="absolute top-6 right-6 text-xs font-bold text-secondary">El más pedido</span>
+                        )}
+                        <h3 className="font-headline font-bold text-lg">{p.name}</h3>
+                        <p className="mt-3 font-headline font-extrabold text-4xl tracking-tight">
+                          {p.price}
+                          {p.note && <span className={`block text-sm font-semibold mt-1 ${p.featured ? 'text-white/60' : 'text-primary/50'}`}>{p.note}</span>}
+                        </p>
+                        <ul className={`mt-6 space-y-2.5 text-[15px] ${p.featured ? 'text-white/85' : 'text-primary/75'}`}>
+                          {p.items.map((it) => (
+                            <li key={it} className="flex gap-2.5"><Check size={17} className="text-secondary shrink-0 mt-0.5" strokeWidth={2.5} />{it}</li>
+                          ))}
+                        </ul>
+                        <a
+                          href={whatsappLink(p.msg)}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => trackMetaEvent('Contact')}
+                          className={`mt-8 pt-0 inline-flex items-center justify-center gap-2 rounded-full py-3 font-bold text-[15px] transition-colors duration-200 ${
+                            p.featured ? 'bg-secondary hover:bg-[#E67E00] text-white' : 'border border-primary/20 hover:border-secondary hover:text-secondary'
+                          }`}
+                        >
+                          Lo quiero <ArrowRight size={16} />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </section>
+
+          {/* ── Taller ────────────────────────────────────────────── */}
+          <section id="taller" className="scroll-mt-20 max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
+            <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+              <Reveal>
+                <div className="rounded-[28px] overflow-hidden aspect-[4/3] bg-primary/5">
+                  <img src={TALLER_IMG} alt="Taller de Imagine & Stamp con plancha de sublimación, vinil y playeras" loading="lazy" className="w-full h-full object-cover" />
+                </div>
+              </Reveal>
+              <Reveal delay={0.08}>
+                <p className="text-sm font-semibold text-secondary">Del celular a la mesa</p>
+                <h2 className="mt-3 font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">
+                  También lo imprimimos
+                </h2>
+                <p className="mt-5 text-lg text-primary/70 leading-relaxed">
+                  Tenemos taller propio de sublimación, DTF y vinil. Tu QR no llega en un archivo: llega pegado en la mesa.
+                </p>
+                <ul className="mt-7 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[16px] text-primary/85">
+                  {['Stickers QR para mesa, contra agua y grasa', 'Displays de acrílico para barra', 'Playeras y mandiles con tu logo', 'Etiquetas escolares'].map((t) => (
+                    <li key={t} className="flex gap-2.5"><Check size={18} className="text-secondary shrink-0 mt-0.5" strokeWidth={2.5} />{t}</li>
+                  ))}
+                </ul>
+                <div className="mt-9 flex flex-col sm:flex-row gap-3">
+                  <button
+                    onClick={() => setShowPhysicalCatalog(!showPhysicalCatalog)}
+                    aria-expanded={showPhysicalCatalog}
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-bold text-[15px] text-primary border border-primary/20 hover:border-primary/40 hover:bg-white transition-colors duration-200"
+                  >
+                    <Layers size={17} />
+                    {showPhysicalCatalog ? 'Ocultar catálogo' : 'Ver catálogo de artículos'}
+                  </button>
+                  <a
+                    href={whatsappLink('Hola René, quiero cotizar stickers QR, displays o playeras')}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-bold text-[15px] bg-secondary hover:bg-[#E67E00] text-white transition-colors duration-200"
+                  >
+                    Cotizar impresión
+                  </a>
+                </div>
+              </Reveal>
+            </div>
+
+            <AnimatePresence>
+              {showPhysicalCatalog && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-12 bg-white rounded-[28px] p-6 sm:p-10 border border-primary/[0.08]">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                      <h3 className="font-headline font-extrabold text-2xl text-primary">Catálogo de artículos</h3>
+                      <div className="relative w-full md:w-72">
+                        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-primary/40" />
+                        <input
+                          type="text"
+                          value={catalogSearch}
+                          onChange={(e) => setCatalogSearch(e.target.value)}
+                          placeholder="Buscar playeras, tazas, stickers..."
+                          aria-label="Buscar en el catálogo"
+                          className="w-full pl-10 pr-4 py-3 rounded-full bg-primary/[0.04] text-sm border border-primary/10 focus:outline-none focus:border-secondary"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-4 mb-4">
+                      {categories.map((cat) => (
+                        <button
+                          key={cat.id}
+                          onClick={() => setSelectedPhysicalCat(cat.id)}
+                          className={`px-4 py-2 rounded-full text-sm font-semibold shrink-0 transition-colors ${
+                            selectedPhysicalCat === cat.id ? 'bg-primary text-white' : 'bg-primary/[0.05] text-primary/70 hover:bg-primary/10'
+                          }`}
+                        >
+                          {cat.name}
+                        </button>
+                      ))}
+                    </div>
+                    {filteredPhysicalProducts.length > 0 ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                        {filteredPhysicalProducts.slice(0, 12).map((prod) => (
+                          <div key={prod.id} className="bg-[#F9F7F2] rounded-2xl p-3 border border-primary/[0.08] flex flex-col justify-between group">
+                            <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-white">
+                              <img src={prod.image} alt={prod.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                              <button
+                                onClick={() => toggleFavorite(prod.id)}
+                                aria-label="Guardar en favoritos"
+                                className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-secondary shadow-sm"
+                              >
+                                <Heart size={16} fill={favorites.includes(prod.id) ? 'currentColor' : 'none'} />
+                              </button>
+                            </div>
+                            <h4 className="font-headline font-bold text-sm text-primary truncate">{prod.name}</h4>
+                            <p className="text-xs text-primary/60 line-clamp-1 mb-3">{prod.description}</p>
+                            <div className="flex items-center justify-between mt-auto">
+                              <span className="font-headline font-extrabold text-sm text-primary">${prod.price} MXN</span>
+                              <button onClick={() => addToCart(prod)} className="p-2 rounded-lg bg-secondary hover:bg-[#E67E00] text-white transition-colors" aria-label={`Agregar ${prod.name} al carrito`}>
+                                <Plus size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-center py-12 text-primary/50 text-sm">No encontramos artículos con esa búsqueda.</p>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </section>
+
+          {/* ── Preguntas frecuentes ──────────────────────────────── */}
+          <section id="faq" className="scroll-mt-20 bg-white border-y border-primary/[0.06] py-20 sm:py-28">
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16">
+              <Reveal>
+                <h2 className="font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">Preguntas frecuentes</h2>
+                <p className="mt-4 text-lg text-primary/70">¿Te quedó otra duda? Escríbenos y te contesta una persona, no un robot.</p>
+                <a
+                  href={whatsappLink('Hola René, tengo una duda sobre sus servicios')}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-6 inline-flex items-center gap-2 font-bold text-secondary hover:text-primary transition-colors"
+                >
+                  Preguntar por WhatsApp <ArrowRight size={18} />
+                </a>
+              </Reveal>
+              <div className="divide-y divide-primary/[0.08] border-y border-primary/[0.08]">
+                {FAQS.map((f, i) => {
+                  const open = openFaqIndex === i;
+                  return (
+                    <div key={f.q}>
+                      <button
+                        onClick={() => setOpenFaqIndex(open ? null : i)}
+                        aria-expanded={open}
+                        className="w-full text-left py-5 flex items-center justify-between gap-6 font-headline font-bold text-lg text-primary hover:text-secondary transition-colors duration-200"
+                      >
+                        {f.q}
+                        <ChevronDown size={20} className={`shrink-0 text-primary/40 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {open && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25, ease: EASE }}
+                            className="overflow-hidden"
+                          >
+                            <p className="pb-6 text-[16px] text-primary/70 leading-relaxed max-w-2xl">{f.a}</p>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          </div>
-        </section>
-      </main>
+          </section>
 
-      {/* Global Footer con datos de marca oficiales */}
-      <GlobalFooter 
-        description="Convertimos negocios locales en experiencias digitales que venden por WhatsApp: menús, tarjetas, páginas web y videos con IA, por un solo pago y sin comisiones."
-      />
-    </div>
+          {/* ── Cierre ────────────────────────────────────────────── */}
+          <section className="max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
+            <Reveal>
+              <div className="rounded-[32px] bg-primary text-white px-7 py-14 sm:px-16 sm:py-20 grid lg:grid-cols-[1.3fr_0.7fr] gap-10 items-end">
+                <div>
+                  <h2 className="font-headline font-extrabold text-4xl sm:text-6xl tracking-[-0.03em] leading-[1.02]">
+                    Platícanos de tu negocio.
+                  </h2>
+                  <p className="mt-5 text-lg text-white/75 max-w-xl">
+                    Cuéntanos qué vendes y en menos de 3 días te mostramos cómo se vería funcionando en tu celular.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-3 lg:items-end">
+                  <a
+                    href={whatsappLink('Hola René, me gustaría platicar sobre un proyecto para mi negocio')}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => trackMetaEvent('Contact')}
+                    className="inline-flex items-center justify-center gap-2 bg-secondary hover:bg-[#E67E00] text-white px-8 py-4 rounded-full font-bold text-base transition-colors duration-200"
+                  >
+                    <MessageCircle size={19} />
+                    Escribir al 56 5046 9993
+                  </a>
+                  <span className="text-sm text-white/50">Lunes a viernes 9:00 a 18:00 · Sábado 10:00 a 14:00</span>
+                </div>
+              </div>
+            </Reveal>
+
+            <nav aria-label="Servicios" className="mt-12 flex flex-wrap gap-x-8 gap-y-3 justify-center text-[15px] font-semibold text-primary/60">
+              {[
+                ['Páginas web', '/paginas-web/'],
+                ['Apps para negocios', '/aplicaciones-para-negocios/'],
+                ['Menús digitales QR', '/menu-digital/'],
+                ['Agenda de citas', '/agenda-de-citas/'],
+                ['Punto de venta', '/punto-de-venta/'],
+                ['Tarjetas digitales', '/tarjetas-digitales/'],
+                ['Invitaciones digitales', '/invitaciones-digitales/'],
+                ['Videos para negocios', '/videos-para-negocios/'],
+                ['Hosting y dominio', '/hosting-y-dominio/'],
+              ].map(([label, href]) => (
+                <a key={href} href={href} className="hover:text-secondary transition-colors">{label}</a>
+              ))}
+            </nav>
+          </section>
+        </main>
+
+        <GlobalFooter description="Menús digitales, agendas de citas, páginas web y videos para negocios locales. Pedidos y citas directo a tu WhatsApp, por un solo pago y sin comisiones." />
+      </div>
+    </MotionConfig>
   );
 }

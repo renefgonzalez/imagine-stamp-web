@@ -1,4 +1,4 @@
-// ── Configuración Oficial: Strong Gym Iron City ──────────────────────────────
+// ── Configuración Oficial: Demo Gym Apex ──────────────────────────────
 // Gimnasio de Alto Rendimiento, Suplementación Deportiva & Barra de Shakes
 // Nezahualcóyotl, Estado de México
 
@@ -23,8 +23,8 @@ import imgShake from './assets/products/shake-proteina.webp';
 import imgMembresia from './assets/products/membresia-vip.webp';
 
 export const clientConfig = {
-  businessName: 'Strong Gym Iron City',
-  shortName: 'Strong Gym',
+  businessName: 'Demo Gym Apex',
+  shortName: 'Demo Gym',
   concept: 'Gimnasio de Alto Rendimiento · Suplementación & Barra de Shakes',
   tagline: 'FORJA TU MEJOR VERSIÓN EN LA CIUDAD DE HIERRO',
   subtagline:
@@ -35,7 +35,7 @@ export const clientConfig = {
   // Contacto oficial verificado
   phone: '525531174415',
   phoneNumberFormatted: '55 3117 4415',
-  email: 'strongmangym@hotmail.com',
+  email: 'demogym@imagineandstamp.site',
 
   // Ubicación física y cobertura
   address: 'Av. Texcoco No. 556, Esq. calle 5, Nezahualcóyotl, Estado de México, C.P. 57900',
@@ -51,9 +51,9 @@ export const clientConfig = {
   },
 
   // Redes sociales oficiales
-  facebookUrl: 'https://www.facebook.com/stronggym0206',
-  instagramUrl: 'https://www.instagram.com/strong_gym_ironcity',
-  instagramHandle: '@strong_gym_ironcity',
+  facebookUrl: 'https://www.facebook.com/imagineandstamp',
+  instagramUrl: 'https://www.instagram.com/imagineandstamp',
+  instagramHandle: '@demogym.apex',
 
   // Prueba social
   // Solo poner la calificación REAL de Google Maps del gimnasio (René la confirma). Si es null, no se muestra.
@@ -90,7 +90,7 @@ export const clientConfig = {
 // ── Datos Bancarios Oficiales para Transferencias SPEI ───────────────────────
 export const bankInfo = {
   bankName: 'BBVA México',
-  accountHolder: 'Strong Gym Iron City',
+  accountHolder: 'Demo Gym Apex',
   clabe: '012180015531174415',
   accountNumber: '1553117441',
   whatsappProof: '525531174415',
@@ -200,9 +200,9 @@ export const PRODUCTS: Product[] = [
   // ── 🏆 MEMBRESÍAS & PASES
   {
     id: 'membresia-trimestral-promo',
-    name: 'Plan 3+ Meses Iron City ($500/mes)',
+    name: 'Plan 3+ Meses Apex Gym ($500/mes)',
     description:
-      'La suscripción más popular de Strong Gym. Acceso ilimitado a todas las áreas de aparatos, zona de peso libre y cardio. ¡Ahorra y asegura tu transformación!',
+      'La suscripción más popular de Demo Gym. Acceso ilimitado a todas las áreas de aparatos, zona de peso libre y cardio. ¡Ahorra y asegura tu transformación!',
     price: 1500,
     originalPrice: 1650,
     discountBadge: 'PROMO BUEN FIN',
@@ -222,9 +222,9 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'mensualidad-general',
-    name: 'Mensualidad General Strong Gym',
+    name: 'Mensualidad General Demo Gym',
     description:
-      '1 mes de entrenamiento completo en Iron City. Uso ilimitado de máquinas de discos, barras olímpicas, mancuernas hasta 120 lbs y zona funcional.',
+      '1 mes de entrenamiento completo en Apex Gym. Uso ilimitado de máquinas de discos, barras olímpicas, mancuernas hasta 120 lbs y zona funcional.',
     price: 550,
     category: 'membresias',
     image: imgMembresia,
@@ -254,7 +254,7 @@ export const PRODUCTS: Product[] = [
     id: 'anualidad-black-iron',
     name: 'Membresía Anual Black Iron (12 Meses)',
     description:
-      'Para los verdaderos disciplinados. 12 meses completos con descuento exclusivo, casillero de cortesía y 1 Shaker oficial de Strong Gym de regalo.',
+      'Para los verdaderos disciplinados. 12 meses completos con descuento exclusivo, casillero de cortesía y 1 Shaker oficial de Demo Gym de regalo.',
     price: 5200,
     originalPrice: 6600,
     discountBadge: 'AHORRA $1,400',
@@ -548,7 +548,7 @@ export const PRODUCTS: Product[] = [
   // ── 🥊 GEAR & ACCESORIOS DE ENTRENAMIENTO
   {
     id: 'straps-profesionales-strong-gym',
-    name: 'Straps Profesionales de Levantamiento Strong Gym',
+    name: 'Straps Profesionales de Levantamiento Demo Gym',
     description:
       'Correas de algodón reforzado de uso pesado con almohadilla de neopreno en la muñeca. Levanta más peso en peso muerto y remos sin que falle tu agarre.',
     price: 199,
@@ -556,12 +556,12 @@ export const PRODUCTS: Product[] = [
     image: imgStraps,
     featured: true,
     badge: 'mas-vendido',
-    badgeText: '🏋️‍♂️ OFICIAL IRON CITY',
+    badgeText: '🏋️‍♂️ OFICIAL Apex Gym',
     servingInfo: 'Par de Correas con Costura Doble Reforzada',
     isCustomizable: true,
     variantTitle: 'Color / Detalle',
     variants: [
-      { id: 'straps-negro-rojo', name: 'Negro con Bordado Rojo Strong Gym' },
+      { id: 'straps-negro-rojo', name: 'Negro con Bordado Rojo Demo Gym' },
       { id: 'straps-rojo-negro', name: 'Rojo Carmesí con Logotipo Negro' },
     ],
   },

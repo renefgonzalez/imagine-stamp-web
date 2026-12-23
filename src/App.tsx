@@ -13,6 +13,7 @@ import { Product } from './data/products';
 import logo from './logo.webp';
 // Carga diferida: la portada no los necesita al abrir (velocidad en celular)
 const DemoMenu = React.lazy(() => import('./modules/demo-menu/pages/DemoMenu'));
+const DemosShowcase = React.lazy(() => import('./pages/DemosShowcase'));
 const ContactCard = React.lazy(() => import('./pages/ContactCard'));
 const AdminPanel = React.lazy(() => import('./AdminPanel'));
 import HomePage from './pages/HomePage';
@@ -20,28 +21,24 @@ import HomePage from './pages/HomePage';
 const CatalogoEtiquetas = React.lazy(() => import('./modules/etiquetas-escolares/pages/CatalogoEtiquetas'));
 const TarjetaBarberia = React.lazy(() => import('./modules/tarjeta-barberia/pages/TarjetaBarberia'));
 const TarjetaVeterinaria = React.lazy(() => import('./modules/tarjeta-veterinaria/pages/TarjetaVeterinaria'));
-const LabalMenu = React.lazy(() => import('./modules/labal/pages/LabalMenu'));
 const DemoVideo = React.lazy(() => import('./modules/demo-video/pages/DemoVideo'));
 const VideoInvitaciones = React.lazy(() => import('./modules/video-invitaciones/pages/VideoInvitaciones'));
-const GoWingsGoMenu = React.lazy(() => import('./modules/go-wings-go/pages/GoWingsGoMenu'));
-const BrothersPizzaMenu = React.lazy(() => import('./modules/brothers-pizza/pages/BrothersPizzaMenu'));
-const BurgaslocasMenu = React.lazy(() => import('./modules/burgaslocas/pages/BurgaslocasMenu'));
-const AaahCarbonMenu = React.lazy(() => import('./modules/aaah-carbon/pages/AaahCarbonMenu'));
-const PincheCheMenu = React.lazy(() => import('./modules/pinche-che/pages/PincheCheMenu'));
-const MesaJarochaMenu = React.lazy(() => import('./modules/mesa-jarocha/pages/MesaJarochaMenu'));
-const LaCuevaDelLoboMenu = React.lazy(() => import('./modules/la-cueva-del-lobo/pages/LaCuevaDelLoboMenu'));
 const StrongGymMenu = React.lazy(() => import('./modules/strong-gym/pages/StrongGymMenu'));
 const IronPlan = React.lazy(() => import('./modules/iron-plan/pages/IronPlan'));
 const SalonUnas = React.lazy(() => import('./modules/salon-unas/pages/SalonUnas'));
 const Lavanderia = React.lazy(() => import('./modules/lavanderia/pages/Lavanderia'));
 const ConsultorioDental = React.lazy(() => import('./modules/consultorio-dental/pages/ConsultorioDental'));
-const ElPaisaDelValleMenu = React.lazy(() => import('./modules/el-paisa-del-valle/pages/ElPaisaDelValleMenu'));
 const DemoTaqueriaMenu = React.lazy(() => import('./modules/demo-taqueria/pages/DemoTaqueriaMenu'));
 const DemoAntojitosMenu = React.lazy(() => import('./modules/demo-antojitos/pages/DemoAntojitosMenu'));
-const GustavoBazCoordinacion = React.lazy(() => import('./modules/gustavo-baz-coordinacion/pages/GustavoBazCoordinacion'));
 const CodigoAmbarCatalog = React.lazy(() => import('./modules/codigo-ambar/pages/CodigoAmbarCatalog'));
 const CodigoAmbarAdminMock = React.lazy(() => import('./modules/codigo-ambar/pages/CodigoAmbarAdminMock'));
 const CodigoAmbarAdmin = React.lazy(() => import('./modules/codigo-ambar/admin/CodigoAmbarAdmin'));
+
+// Planillas DTF
+const PlanillasCatalog = React.lazy(() => import('./modules/planillas/pages/PlanillasCatalog').then(m => ({ default: m.PlanillasCatalog })));
+const PlanillaDescarga = React.lazy(() => import('./modules/planillas/pages/PlanillaDescarga').then(m => ({ default: m.PlanillaDescarga })));
+const PlanillasAdmin = React.lazy(() => import('./modules/planillas/pages/PlanillasAdmin').then(m => ({ default: m.PlanillasAdmin })));
+const PlanillaAdminLogin = React.lazy(() => import('./modules/planillas/pages/PlanillaAdminLogin').then(m => ({ default: m.PlanillaAdminLogin })));
 
 import { GlobalFooter } from './components/common/GlobalFooter';
 import { useCartStore } from './store/useCartStore';
@@ -58,28 +55,28 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
   static getDerivedStateFromError(_: Error) { return { hasError: true }; }
   componentDidCatch(error: Error, errorInfo: ErrorInfo) { console.error("ErrorBoundary caught error:", error, errorInfo); }
   render() {
-    if (this.state.hasError) return <div className="p-10 text-center text-red-500">Algo saliÃ³ mal. Por favor recarga la pÃ¡gina.</div>;
+    if (this.state.hasError) return <div className="p-10 text-center text-red-500">Algo salió mal. Por favor recarga la página.</div>;
     return this.props.children;
   }
 }
 
 export const DEFAULT_CATEGORIES = [
   { id: 'all', name: 'VER TODO', icon: LayoutGrid, bgColor: 'bg-gray-100', iconColor: 'text-gray-600', dotColor: 'bg-gray-400', submenus: [] },
-  { id: 'fiestas-y-cumpleanos', name: 'Fiestas y CumpleaÃ±os', icon: PartyPopper, bgColor: 'bg-purple-50', iconColor: 'text-purple-500', dotColor: 'bg-purple-500', submenus: [] },
+  { id: 'fiestas-y-cumpleanos', name: 'Fiestas y Cumpleaños', icon: PartyPopper, bgColor: 'bg-purple-50', iconColor: 'text-purple-500', dotColor: 'bg-purple-500', submenus: [] },
   { id: 'invitaciones', name: 'Invitaciones', icon: MailIcon, bgColor: 'bg-orange-50', iconColor: 'text-orange-500', dotColor: 'bg-orange-500', submenus: [] },
   { id: 'empresarial', name: 'Empresarial', icon: Briefcase, bgColor: 'bg-amber-50', iconColor: 'text-amber-500', dotColor: 'bg-amber-500', submenus: [] },
-  { id: 'personalizacion', name: 'PersonalizaciÃ³n', icon: Gift, bgColor: 'bg-green-50', iconColor: 'text-green-500', dotColor: 'bg-green-500', submenus: [] },
-  { id: 'paginas-webs-y-apps', name: 'PÃ¡ginas Web y Apps', icon: Sparkles, bgColor: 'bg-blue-50', iconColor: 'text-blue-500', dotColor: 'bg-blue-500', submenus: [] },
-  { id: 'catalogo-and-portafolio', name: 'CatÃ¡logo y Portafolio', icon: Sparkles, bgColor: 'bg-indigo-50', iconColor: 'text-indigo-500', dotColor: 'bg-indigo-500', submenus: [] }
+  { id: 'personalizacion', name: 'Personalización', icon: Gift, bgColor: 'bg-green-50', iconColor: 'text-green-500', dotColor: 'bg-green-500', submenus: [] },
+  { id: 'paginas-webs-y-apps', name: 'Páginas Web y Apps', icon: Sparkles, bgColor: 'bg-blue-50', iconColor: 'text-blue-500', dotColor: 'bg-blue-500', submenus: [] },
+  { id: 'catalogo-and-portafolio', name: 'Catálogo y Portafolio', icon: Sparkles, bgColor: 'bg-indigo-50', iconColor: 'text-indigo-500', dotColor: 'bg-indigo-500', submenus: [] }
 ];
 
 const ICON_MAP: Record<string, any> = {
-  'Fiestas y CumpleaÃ±os': PartyPopper,
+  'Fiestas y Cumpleaños': PartyPopper,
   'Invitaciones': MailIcon,
   'Empresarial': Briefcase,
-  'PersonalizaciÃ³n': Gift,
-  'PÃ¡ginas Web y Apps': Sparkles,
-  'CatÃ¡logo y Portafolio': Sparkles,
+  'Personalización': Gift,
+  'Páginas Web y Apps': Sparkles,
+  'Catálogo y Portafolio': Sparkles,
   'all': LayoutGrid
 };
 
@@ -137,7 +134,7 @@ export default function App() {
     } catch (e) {}
   }, [favorites]);
 
-  // Reiniciar paginaciÃ³n cuando cambia categorÃ­a o bÃºsqueda
+  // Reiniciar paginación cuando cambia categoría o búsqueda
   useEffect(() => {
     setVisibleItems(10);
   }, [selectedCategory, searchQuery, selectedSubcategory, selectedSubcategory2]);
@@ -191,7 +188,7 @@ export default function App() {
       result = result.filter(p => favorites.includes(p.id));
     }
 
-    // BÃºsqueda global (ignora acentos y mayÃºsculas)
+    // Búsqueda global (ignora acentos y mayúsculas)
     if (searchQuery.trim() !== '') {
       const q = searchQuery.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       result = result.filter(p => {
@@ -200,11 +197,11 @@ export default function App() {
         return name.includes(q) || desc.includes(q);
       });
     } else {
-      // Filtrar por categorÃ­a
+      // Filtrar por categoría
       if (selectedCategory !== 'all') {
         result = result.filter(p => p.category?.toLowerCase() === selectedCategory.toLowerCase());
       }
-      // Filtrar por subcategorÃ­a 1
+      // Filtrar por subcategoría 1
       if (selectedSubcategory) {
         result = result.filter(p => {
           const sub = (p.sub_category || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -212,7 +209,7 @@ export default function App() {
           return sub.includes(sel) || sel.includes(sub);
         });
       }
-      // Filtrar por subcategorÃ­a 2
+      // Filtrar por subcategoría 2
       if (selectedSubcategory2) {
         result = result.filter(p => {
           const sub2 = ((p as any).sub_category_2 || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -277,11 +274,11 @@ export default function App() {
       localStorage.removeItem('imagine-pending-whatsapp');
     } catch (e) {}
 
-    // Agregar el texto de confirmaciÃ³n al mensaje si el pago fue exitoso
+    // Agregar el texto de confirmación al mensaje si el pago fue exitoso
     if (savedMessage && pago === 'exito' && status === 'approved') {
       try {
         const decoded = decodeURIComponent(savedMessage);
-        const confirmationText = `\n\nâœ… *PAGO EN LÃNEA CONFIRMADO*\nFolio MP: ${paymentId || 'Aprobado'}\n`;
+        const confirmationText = `\n\n✅ *PAGO EN LÍNEA CONFIRMADO*\nFolio MP: ${paymentId || 'Aprobado'}\n`;
         savedMessage = encodeURIComponent(decoded + confirmationText);
       } catch (e) {
         console.error("Error decoding whatsapp message", e);
@@ -290,7 +287,7 @@ export default function App() {
 
     setPaymentResult({ status: pago, whatsappMessage: savedMessage });
 
-    // Limpiar los parÃ¡metros de la URL para que no se repita el aviso al recargar
+    // Limpiar los parámetros de la URL para que no se repita el aviso al recargar
     window.history.replaceState({}, '', window.location.pathname + window.location.hash);
   }, []);
 
@@ -320,7 +317,7 @@ export default function App() {
                     <Plus size={16} className="text-white" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-white/60">Â¡Agregado al carrito!</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-white/60">¡Agregado al carrito!</p>
                     <p className="text-sm font-bold truncate">{cartToast.name}</p>
                   </div>
                 </div>
@@ -343,14 +340,15 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {/* BotÃ³n flotante WhatsApp */}
-        <div className="fixed bottom-8 right-6 z-50 flex flex-col gap-4 items-end">
+        {/* Botón flotante WhatsApp */}
+        <div className="fixed bottom-5 right-5 z-50">
           <motion.a
-            href="https://wa.me/525650469993?text=Hola,%20vengo%20de%20la%20pÃ¡gina%20web%20y%20quiero%20cotizar" target="_blank" rel="noreferrer" whileHover={{ scale: 1.05 }}
+            href={`https://wa.me/525650469993?text=${encodeURIComponent('Hola, vengo de la página web y quiero cotizar')}`} target="_blank" rel="noreferrer"
+            whileHover={{ scale: 1.06 }} transition={{ duration: 0.2 }}
             onClick={() => trackMetaEvent('Contact')}
-            className="flex items-center gap-3 bg-[#25D366] text-white px-5 py-3.5 rounded-full shadow-2xl hover:bg-[#1EBE5D] transition-all"
+            aria-label="Escríbenos por WhatsApp"
+            className="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white flex items-center justify-center shadow-[0_10px_25px_-8px_rgba(0,0,0,0.35)] transition-colors"
           >
-            <span className="font-bold text-xs uppercase tracking-wider hidden sm:inline">Â¡Cotizar por WhatsApp!</span>
             <MessageCircle size={26} fill="currentColor" />
           </motion.a>
         </div>
@@ -372,12 +370,12 @@ export default function App() {
                     <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-green-100 border border-green-200 flex items-center justify-center text-green-600">
                       <Check size={32} />
                     </div>
-                    <h3 className="text-primary text-xl font-black uppercase mb-2">Â¡Pago Aprobado!</h3>
+                    <h3 className="text-primary text-xl font-black uppercase mb-2">¡Pago Aprobado!</h3>
                     <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 mt-2">
                       <p className="text-amber-600 font-bold text-xs mb-1 uppercase tracking-wider flex items-center justify-center gap-1">
                         âš ï¸ Paso Final Obligatorio
                       </p>
-                      <p className="text-primary/70 text-xs">Para que preparemos tu pedido, <strong className="text-primary">DEBES ENVIARLO</strong> haciendo clic en el botÃ³n verde de WhatsApp aquÃ­ abajo.</p>
+                      <p className="text-primary/70 text-xs">Para que preparemos tu pedido, <strong className="text-primary">DEBES ENVIARLO</strong> haciendo clic en el botón verde de WhatsApp aquí abajo.</p>
                     </div>
                   </>
                 ) : paymentResult.status === 'pendiente' ? (
@@ -386,7 +384,7 @@ export default function App() {
                       <ShoppingBag size={32} />
                     </div>
                     <h3 className="text-primary text-xl font-black uppercase mb-2">Pago Pendiente</h3>
-                    <p className="text-primary/60 text-sm mb-6">Tu pago estÃ¡ siendo procesado. AvÃ­sanos por WhatsApp para darle seguimiento.</p>
+                    <p className="text-primary/60 text-sm mb-6">Tu pago está siendo procesado. Avísanos por WhatsApp para darle seguimiento.</p>
                   </>
                 ) : (
                   <>
@@ -466,6 +464,8 @@ export default function App() {
         <Route path="/faq" element={homeElement} />
         <Route path="/preguntas" element={homeElement} />
         <Route path="/demo-menu" element={<Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div>}><DemoMenu /></Suspense>} />
+        <Route path="/demos" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div>}><DemosShowcase /></Suspense></ErrorBoundary>} />
+        <Route path="/muestras" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div>}><DemosShowcase /></Suspense></ErrorBoundary>} />
         <Route path="/demo-taqueria" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#C0392B]" /></div>}><DemoTaqueriaMenu /></Suspense></ErrorBoundary>} />
         <Route path="/demo-antojitos" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#7B2D8B]" /></div>}><DemoAntojitosMenu /></Suspense></ErrorBoundary>} />
         <Route path="/contacto" element={<Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div>}><ContactCard /></Suspense>} />
@@ -477,7 +477,6 @@ export default function App() {
         <Route path="/tarjeta-digital" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: '#f59e0b' }} /></div>}><TarjetaBarberia /></Suspense></ErrorBoundary>} />
         <Route path="/tarjeta-veterinaria" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: '#14b8a6' }} /></div>}><TarjetaVeterinaria /></Suspense></ErrorBoundary>} />
         <Route path="/tarjeta-vet" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: '#14b8a6' }} /></div>}><TarjetaVeterinaria /></Suspense></ErrorBoundary>} />
-        <Route path="/labal" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: '#000000' }} /></div>}><LabalMenu /></Suspense></ErrorBoundary>} />
         <Route path="/demo-video" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500" /></div>}><DemoVideo /></Suspense></ErrorBoundary>} />
         <Route path="/video-demo" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500" /></div>}><DemoVideo /></Suspense></ErrorBoundary>} />
         {/* <Route path="/amelie-patisserie" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00a896]" /></div>}><AmeliePatisserieMenu /></Suspense></ErrorBoundary>} /> */}
@@ -489,33 +488,8 @@ export default function App() {
 
 
 
-        <Route path="/go-wings-go" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0D0C0B]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF4816]" /></div>}><GoWingsGoMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/gowingsgo" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0D0C0B]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF4816]" /></div>}><GoWingsGoMenu /></Suspense></ErrorBoundary>} />
-
-        <Route path="/brothers-pizza" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0F0E0D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E11D48]" /></div>}><BrothersPizzaMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/brotherspizza" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0F0E0D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E11D48]" /></div>}><BrothersPizzaMenu /></Suspense></ErrorBoundary>} />
-
-        <Route path="/burgaslocas" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0F0E0D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF381E]" /></div>}><BurgaslocasMenu /></Suspense></ErrorBoundary>} />
-
-        <Route path="/aaah-carbon" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#121110]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF6A00]" /></div>}><AaahCarbonMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/aaahcarbon" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#121110]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF6A00]" /></div>}><AaahCarbonMenu /></Suspense></ErrorBoundary>} />
-
-        <Route path="/pinche-che" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#141210]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E0531B]" /></div>}><PincheCheMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/pincheche" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#141210]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E0531B]" /></div>}><PincheCheMenu /></Suspense></ErrorBoundary>} />
-
-        <Route path="/mesa-jarocha" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#07111E]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0084C7]" /></div>}><MesaJarochaMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/mesajarocha" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#07111E]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0084C7]" /></div>}><MesaJarochaMenu /></Suspense></ErrorBoundary>} />
-
-        <Route path="/la-cueva-del-lobo" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0E0D0B]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E08722]" /></div>}><LaCuevaDelLoboMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/lacuevadellobo" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0E0D0B]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E08722]" /></div>}><LaCuevaDelLoboMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/cueva-del-lobo" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0E0D0B]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E08722]" /></div>}><LaCuevaDelLoboMenu /></Suspense></ErrorBoundary>} />
-
-
-        <Route path="/strong-gym" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0A0A0A]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E50914]" /></div>}><StrongGymMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/stronggym" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0A0A0A]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E50914]" /></div>}><StrongGymMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/strong-gym-ironcity" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0A0A0A]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E50914]" /></div>}><StrongGymMenu /></Suspense></ErrorBoundary>} />
-          <Route path="/iron-plan" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0A0A0A]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E50914]" /></div>}><IronPlan /></Suspense></ErrorBoundary>} />
-          <Route path="/strong-gym-rutinas" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0A0A0A]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E50914]" /></div>}><IronPlan /></Suspense></ErrorBoundary>} />
+        <Route path="/demo-gym" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0A0A0A]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E50914]" /></div>}><StrongGymMenu /></Suspense></ErrorBoundary>} />
+        <Route path="/demo-gym-rutinas" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#0A0A0A]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E50914]" /></div>}><IronPlan /></Suspense></ErrorBoundary>} />
 
         <Route path="/salon-unas" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#FAF6F7]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#D47A94]" /></div>}><SalonUnas /></Suspense></ErrorBoundary>} />
         <Route path="/unas-rose" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#FAF6F7]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#D47A94]" /></div>}><SalonUnas /></Suspense></ErrorBoundary>} />
@@ -525,15 +499,6 @@ export default function App() {
 
         <Route path="/consultorio-dental" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F8FAFC]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]" /></div>}><ConsultorioDental /></Suspense></ErrorBoundary>} />
         <Route path="/sonrisa-clara" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F8FAFC]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]" /></div>}><ConsultorioDental /></Suspense></ErrorBoundary>} />
-
-        <Route path="/el-paisa-del-valle" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#12100E]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF5E00]" /></div>}><ElPaisaDelValleMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/elpaisadelvalle" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#12100E]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF5E00]" /></div>}><ElPaisaDelValleMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/el-paisa" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#12100E]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF5E00]" /></div>}><ElPaisaDelValleMenu /></Suspense></ErrorBoundary>} />
-        <Route path="/elpaisa" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#12100E]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FF5E00]" /></div>}><ElPaisaDelValleMenu /></Suspense></ErrorBoundary>} />
-
-        <Route path="/gustavobazcoordinacion" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F4F6F9]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900" /></div>}><GustavoBazCoordinacion /></Suspense></ErrorBoundary>} />
-        <Route path="/gustavobazcordinacion" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F4F6F9]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900" /></div>}><GustavoBazCoordinacion /></Suspense></ErrorBoundary>} />
-        <Route path="/gustavo-baz-coordinacion" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh] bg-[#F4F6F9]"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900" /></div>}><GustavoBazCoordinacion /></Suspense></ErrorBoundary>} />
 
         <Route path="/codigoambar" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#07090D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFB000]" /></div>}><CodigoAmbarCatalog /></Suspense></ErrorBoundary>} />
         <Route path="/codigo-ambar" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#07090D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFB000]" /></div>}><CodigoAmbarCatalog /></Suspense></ErrorBoundary>} />
@@ -545,6 +510,13 @@ export default function App() {
         <Route path="/codigoambar/admin-demo" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#07090D]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#FFB000]" /></div>}><CodigoAmbarAdminMock /></Suspense></ErrorBoundary>} />
 
         <Route path="/admin" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div>}><AdminPanel /></Suspense></ErrorBoundary>} />
+
+        {/* Planillas DTF */}
+        <Route path="/planillas" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500" /></div>}><PlanillasCatalog /></Suspense></ErrorBoundary>} />
+        <Route path="/descarga/:token" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500" /></div>}><PlanillaDescarga /></Suspense></ErrorBoundary>} />
+        <Route path="/planillas/admin/login" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500" /></div>}><PlanillaAdminLogin /></Suspense></ErrorBoundary>} />
+        <Route path="/planillas/admin/*" element={<ErrorBoundary><Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-cream"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500" /></div>}><PlanillasAdmin /></Suspense></ErrorBoundary>} />
+
         {/* Fallback universal: previene cualquier pantalla en blanco */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

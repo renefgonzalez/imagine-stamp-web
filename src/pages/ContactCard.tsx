@@ -116,6 +116,14 @@ export default function ContactCard() {
               </motion.button>
             </div>
 
+            <a
+              href="#/demos"
+              className="mb-6 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-extrabold uppercase tracking-wider transition-colors hover:opacity-90"
+              style={{ borderColor: `${C.primary}20`, backgroundColor: C.surface, color: C.primary }}
+            >
+              Ver Demos de Páginas en Vivo
+            </a>
+
             {/* Info rows */}
             <div className="grid grid-cols-1 gap-3 mb-8 text-left">
               <div className="flex items-center gap-3 px-4 py-3 rounded-xl border" style={{ borderColor: `${C.primary}08`, backgroundColor: C.surface }}>
