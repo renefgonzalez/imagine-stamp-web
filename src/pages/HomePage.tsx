@@ -12,11 +12,10 @@ import { useCartStore } from '../store/useCartStore';
 import { Product } from '../data/products';
 
 /*
-  Portada de Imagine & Stamp (rediseño 2026-12-22).
-  Sigue docs/memoria/estandar-calidad.md: mostrar antes que contar (capturas reales
-  de los demos), un solo color de acción (naranja), ritmo distinto en cada sección,
-  movimiento medido (ease-out 0.55 s, respeta "reducir movimiento") y precios en
-  un solo bloque con pestañas.
+  Portada de Imagine & Stamp («portada viva», 2026-12-29).
+  René pidió color y energía: portada oscura con luces, cada servicio con su color
+  y capturas reales de los demos en todas las secciones. Naranja = acción principal,
+  verde = WhatsApp. Movimiento medido y respeta "reducir movimiento".
 */
 
 interface HomePageProps {
@@ -26,6 +25,21 @@ interface HomePageProps {
   toggleFavorite: (id: string | number) => void;
   addToCart: (product: Product) => void;
 }
+
+/** Fondo oscuro con luces de la portada y del cierre. */
+const LUCES = {
+  background:
+    'radial-gradient(720px 560px at 82% 30%, #7A1FE0CC, transparent 70%), radial-gradient(620px 520px at 58% 100%, #FF5A00A8, transparent 70%), radial-gradient(700px 600px at 5% 10%, #0067FFB0, transparent 70%), #06103D',
+};
+
+/** Color de cada servicio: el mismo en su tarjeta y en su pestaña de precios. */
+const COLOR: Record<string, string> = {
+  menus: 'linear-gradient(150deg, #D93600, #B8174A)',
+  apps: 'linear-gradient(150deg, #5A22E8, #9414B8)',
+  webs: 'linear-gradient(150deg, #0059E8, #023A9C)',
+  tarjetas: 'linear-gradient(150deg, #00796B, #004D5C)',
+  invitaciones: 'linear-gradient(150deg, #C4128F, #7A1FD0)',
+};
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 /** Margen lateral que alinea el carrusel con el contenido (max-w-7xl). */
@@ -53,11 +67,10 @@ function Reveal({ children, delay = 0, className = '' }: { children: React.React
 /** Marco de celular con la captura real de un demo. */
 function Phone({ src, alt, className = '', children }: { src?: string; alt: string; className?: string; children?: React.ReactNode }) {
   return (
-    <div className={`relative rounded-[2.2rem] bg-[#0B1B2E] p-[7px] shadow-[0_30px_60px_-20px_rgba(0,46,93,0.45)] ${className}`}>
+    <div className={`relative rounded-[2.2rem] bg-[#0B1B2E] p-[7px] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] ring-1 ring-white/25 ${className}`}>
       <div className="relative overflow-hidden rounded-[1.8rem] bg-white aspect-[9/19.5]">
         {children ?? <img src={src} alt={alt} loading="lazy" className="w-full h-full object-cover object-top" />}
       </div>
-      <div className="absolute top-[11px] left-1/2 -translate-x-1/2 h-[18px] w-[34%] rounded-full bg-[#0B1B2E]" aria-hidden />
     </div>
   );
 }
@@ -175,7 +188,7 @@ const FAQS = [
   },
   {
     q: '¿Cuánto tardan?',
-    a: 'Menús y tarjetas: de 24 a 48 horas después de recibir tu información. Agenda de citas: de 2 a 3 días. Páginas web: de 3 a 7 días hábiles, según las secciones.',
+    a: 'Menús: menos de 3 días después de recibir tu información. Tarjetas: de 24 a 48 horas. Agenda de citas: de 2 a 3 días. Páginas web: de 3 a 7 días hábiles, según las secciones.',
   },
   {
     q: '¿Qué necesito para empezar?',
@@ -254,24 +267,24 @@ export default function HomePage({ products, categories, favorites, toggleFavori
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F9F7F2] text-[#1A1C1C] font-body selection:bg-secondary/20 selection:text-primary">
+      <div className="min-h-screen bg-white text-[#1A1C1C] font-body selection:bg-secondary/20 selection:text-primary">
         {/* ── Encabezado ─────────────────────────────────────────── */}
-        <header className="fixed top-0 inset-x-0 z-50 bg-[#F9F7F2]/85 backdrop-blur-xl border-b border-primary/[0.06]">
+        <header className="fixed top-0 inset-x-0 z-50 bg-[#06103D]/95 backdrop-blur-xl border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
             <a href="#/" className="flex items-center gap-2.5 shrink-0" aria-label="Imagine & Stamp, inicio">
-              <img src={logo} alt="" className="h-10 w-10 rounded-xl bg-white p-1 border border-primary/10 object-contain" />
-              <span className="font-headline font-extrabold text-[17px] text-primary tracking-tight leading-none">
+              <img src={logo} alt="" className="h-11 w-11 sm:h-12 sm:w-12 rounded-full bg-white p-1 object-contain" />
+              <span className="font-headline font-extrabold text-[17px] text-white tracking-tight leading-none">
                 Imagine <span className="text-secondary">&amp;</span> Stamp
               </span>
             </a>
 
             <nav className="hidden lg:flex items-center gap-7" aria-label="Secciones">
               {navItems.map(([label, id]) => (
-                <button key={id} onClick={() => scrollToSection(id)} className="text-sm font-semibold text-primary/70 hover:text-primary transition-colors duration-200">
+                <button key={id} onClick={() => scrollToSection(id)} className="text-sm font-semibold text-white/85 hover:text-white transition-colors duration-200">
                   {label}
                 </button>
               ))}
-              <a href="#/demos" className="text-sm font-semibold text-primary/70 hover:text-primary transition-colors duration-200">
+              <a href="#/demos" className="text-sm font-semibold text-white/85 hover:text-white transition-colors duration-200">
                 Demos
               </a>
             </nav>
@@ -282,7 +295,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => trackMetaEvent('Contact')}
-                className="hidden sm:inline-flex items-center gap-2 bg-secondary hover:bg-[#E67E00] text-white px-4 py-2.5 rounded-full text-sm font-bold transition-colors duration-200"
+                className="hidden sm:inline-flex items-center gap-2 bg-secondary hover:bg-[#FFA333] text-[#1B0D00] px-4 py-2.5 rounded-full text-sm font-bold transition-colors duration-200"
               >
                 <MessageCircle size={16} />
                 Cotizar
@@ -290,7 +303,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
               {cartCount > 0 && <CartButton />}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden w-11 h-11 rounded-full hover:bg-primary/5 flex items-center justify-center text-primary"
+                className="lg:hidden w-11 h-11 rounded-full hover:bg-white/10 flex items-center justify-center text-white"
                 aria-label="Abrir menú"
                 aria-expanded={mobileMenuOpen}
               >
@@ -306,14 +319,14 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2, ease: EASE }}
-                className="lg:hidden border-t border-primary/[0.06] bg-[#F9F7F2] px-4 pt-2 pb-5"
+                className="lg:hidden border-t border-white/10 bg-[#06103D] px-4 pt-2 pb-5"
               >
                 {navItems.map(([label, id]) => (
-                  <button key={id} onClick={() => scrollToSection(id)} className="w-full text-left py-3.5 px-2 text-base font-semibold text-primary border-b border-primary/[0.06]">
+                  <button key={id} onClick={() => scrollToSection(id)} className="w-full text-left py-3.5 px-2 text-base font-semibold text-white border-b border-white/10">
                     {label}
                   </button>
                 ))}
-                <a href="#/demos" onClick={() => setMobileMenuOpen(false)} className="block py-3.5 px-2 text-base font-semibold text-primary border-b border-primary/[0.06]">
+                <a href="#/demos" onClick={() => setMobileMenuOpen(false)} className="block py-3.5 px-2 text-base font-semibold text-white border-b border-white/10">
                   Demos en vivo
                 </a>
                 <a
@@ -321,7 +334,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => trackMetaEvent('Contact')}
-                  className="mt-4 w-full py-3.5 bg-secondary text-white rounded-full font-bold text-sm flex items-center justify-center gap-2"
+                  className="mt-4 w-full py-3.5 bg-secondary text-[#1B0D00] rounded-full font-bold text-sm flex items-center justify-center gap-2"
                 >
                   <MessageCircle size={18} />
                   Escríbenos por WhatsApp
@@ -333,49 +346,34 @@ export default function HomePage({ products, categories, favorites, toggleFavori
 
         <main className="pt-16 sm:pt-[72px]">
           {/* ── Hero ─────────────────────────────────────────────── */}
-          <section ref={heroRef} className="relative overflow-hidden">
-            <div className="max-w-7xl mx-auto px-5 sm:px-6 pt-12 sm:pt-20 pb-16 sm:pb-24 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-8 items-center">
+          <section ref={heroRef} className="relative overflow-hidden text-white" style={LUCES}>
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 pt-10 sm:pt-16 pb-14 sm:pb-20 grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-8 items-center">
               <div>
-                <motion.p
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, ease: EASE }}
-                  className="flex items-center gap-2 text-sm font-semibold text-primary/60 mb-5"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
-                  Estudio digital y taller en CDMX · Trabajamos para todo México
-                </motion.p>
-
                 <motion.h1
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, ease: EASE, delay: 0.06 }}
-                  className="font-headline font-extrabold text-primary tracking-[-0.03em] leading-[1.02] text-[2.6rem] sm:text-6xl lg:text-[4.4rem]"
+                  transition={{ duration: 0.55, ease: EASE }}
+                  className="font-headline font-extrabold tracking-[-0.04em] leading-[0.96] text-[3.3rem] sm:text-7xl xl:text-[5.4rem]"
                 >
-                  Tus clientes piden. <br className="hidden sm:block" />
-                  <span className="text-secondary">Tú lo recibes en WhatsApp.</span>
+                  Tus clientes <span className="text-[#FFA52E]">piden.</span> Tú lo recibes en <span className="text-[#3CF07F]">WhatsApp.</span>
                 </motion.h1>
 
                 <motion.p
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, ease: EASE, delay: 0.12 }}
-                  className="mt-6 text-lg sm:text-xl text-primary/75 leading-relaxed max-w-xl"
+                  transition={{ duration: 0.55, ease: EASE, delay: 0.08 }}
+                  className="mt-6 text-lg sm:text-xl text-[#E3E8FF] leading-relaxed max-w-xl"
                 >
-                  Hacemos menús digitales, agendas de citas y páginas web para negocios locales.
-                  Pagas una vez, sin comisión por pedido, y hablas directo con quien lo hace.
+                  Menús digitales, agendas de citas y páginas web para tu negocio. Pagas una vez, sin comisión por pedido, y hablas directo con quien lo hace.
                 </motion.p>
 
                 <motion.div
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, ease: EASE, delay: 0.18 }}
-                  className="mt-9 flex flex-col sm:flex-row gap-3"
+                  transition={{ duration: 0.55, ease: EASE, delay: 0.14 }}
+                  className="mt-8 flex flex-col sm:flex-row gap-3"
                 >
-                  <a
-                    href="#/demos"
-                    className="group inline-flex items-center justify-center gap-2 bg-secondary hover:bg-[#E67E00] text-white px-7 py-4 rounded-full font-bold text-base transition-colors duration-200"
-                  >
+                  <a href="#/demos" className="group inline-flex items-center justify-center gap-2 bg-secondary hover:bg-[#FFA333] text-[#1B0D00] px-7 py-4 rounded-full font-bold text-base shadow-[0_10px_40px_#FF8C0073] transition-colors duration-200">
                     Prueba un demo en tu celular
                     <ArrowRight size={18} className="transition-transform duration-200 group-hover:translate-x-0.5" />
                   </a>
@@ -384,125 +382,98 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => trackMetaEvent('Contact')}
-                    className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full font-bold text-base text-primary border border-primary/20 hover:border-primary/40 hover:bg-white transition-colors duration-200"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full font-bold text-base bg-[#25D366] hover:bg-[#4BE584] text-[#032510] transition-colors duration-200"
                   >
-                    <MessageCircle size={18} className="text-[#25D366]" />
+                    <MessageCircle size={18} />
                     Escríbenos
                   </a>
                 </motion.div>
 
-                <motion.ul
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.6, delay: 0.3 }}
-                  className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-primary/70"
-                >
+                <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold">
                   {['Un solo pago', '0% de comisión por pedido', 'Ves tu demo antes de pagar'].map((t) => (
                     <li key={t} className="flex items-center gap-2">
-                      <Check size={16} className="text-secondary" strokeWidth={3} />
+                      <Check size={17} className="text-[#3CF07F]" strokeWidth={3} />
                       {t}
                     </li>
                   ))}
-                </motion.ul>
+                </ul>
               </div>
 
               {/* Celulares con demos reales */}
-              <div className="relative h-[520px] sm:h-[600px] lg:h-[640px]">
-                <motion.div style={{ y: backY }} className="absolute right-[2%] sm:right-[12%] lg:right-[2%] top-10 w-[190px] sm:w-[230px] rotate-[6deg] opacity-95">
-                  <Phone src="/img-demos/demo-barberia.webp" alt="Demo de agenda de citas para barbería" />
-                </motion.div>
-
-                <motion.div
-                  style={{ y: frontY }}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}
-                  className="absolute left-[4%] sm:left-[18%] lg:left-[8%] top-0 w-[230px] sm:w-[270px] -rotate-[3deg]"
-                >
-                  <Phone alt="Demo de menú digital de taquería">
-                    <img
-                      src="/img-demos/demo-taqueria-full.webp"
-                      alt="Menú digital de taquería desplazándose"
-                      className="phone-autoscroll w-full h-auto"
-                    />
-                  </Phone>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 16, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.5, ease: EASE, delay: 1.1 }}
-                  className="absolute left-0 sm:left-[6%] lg:left-[-4%] bottom-6 sm:bottom-10 w-[250px] rounded-2xl bg-white shadow-[0_20px_40px_-15px_rgba(0,46,93,0.35)] border border-primary/[0.08] p-4"
-                >
-                  <div className="flex items-center gap-2.5 mb-2.5">
-                    <span className="h-8 w-8 rounded-full bg-[#25D366] flex items-center justify-center">
-                      <MessageCircle size={16} className="text-white" />
-                    </span>
-                    <div className="leading-tight">
-                      <p className="text-[13px] font-bold text-primary">Pedido nuevo</p>
-                      <p className="text-[11px] text-primary/50">Taquería El Trompo · demo</p>
-                    </div>
+              <div className="relative h-[540px] sm:h-[640px] w-full max-w-[540px] mx-auto">
+                <motion.div style={{ y: backY }} className="absolute -right-8 sm:right-0 top-20 w-[185px] sm:w-[240px]">
+                  <div className="rotate-[9deg]">
+                    <Phone src="/img-demos/demo-barberia.webp" alt="Demo de agenda de citas para barbería" />
                   </div>
-                  <p className="text-[13px] text-primary/80 leading-snug">
-                    2 × Taco al Pastor · $60<br />1 × Agua de Horchata · $28
-                  </p>
-                  <p className="mt-2 pt-2 border-t border-primary/[0.08] text-[13px] font-bold text-primary flex justify-between">
-                    <span>Total</span><span>$88</span>
-                  </p>
+                </motion.div>
+                <motion.div style={{ y: frontY }} className="absolute left-4 sm:left-14 top-4 w-[228px] sm:w-[286px]">
+                  <div className="-rotate-[6deg]">
+                    <Phone alt="Demo de menú digital de taquería">
+                      <img src="/img-demos/demo-taqueria-full.webp" alt="Menú digital de taquería desplazándose" className="phone-autoscroll w-full h-auto" />
+                    </Phone>
+                  </div>
+                </motion.div>
+
+                <img src="/img-demos/platillo-costra.webp" alt="Costra de suadero" className="flota absolute left-0 bottom-2 w-28 sm:w-40 aspect-square rounded-full object-cover border-4 border-white shadow-2xl" />
+                <img src="/img-demos/platillo-costillas.webp" alt="Orden de costillas" className="flota flota-b absolute right-0 sm:right-10 bottom-0 w-24 sm:w-36 aspect-square rounded-full object-cover border-4 border-white shadow-2xl" />
+
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.4, ease: EASE, delay: 0.9 }}
+                  className="absolute -left-2 sm:-left-4 top-[310px] sm:top-[350px] rounded-[20px] rounded-bl-[4px] bg-[#25D366] text-[#032510] px-4 py-3 shadow-2xl"
+                >
+                  <p className="font-headline font-extrabold text-base sm:text-lg leading-tight">¡Nuevo pedido!</p>
+                  <p className="text-sm font-medium">2 pastor + 1 horchata · $88</p>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.4, ease: EASE, delay: 1.3 }}
+                  className="absolute right-0 top-6 rounded-[20px] rounded-br-[4px] bg-[#FFB02E] text-[#241300] px-4 py-3 shadow-2xl"
+                >
+                  <p className="font-headline font-extrabold text-base sm:text-lg leading-tight">Cita agendada</p>
+                  <p className="text-sm font-medium">Mañana 17:30</p>
                 </motion.div>
               </div>
             </div>
 
-            <div className="border-y border-primary/[0.08] bg-white/50">
-              <div className="max-w-7xl mx-auto px-5 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 text-[15px]">
-                <span className="text-primary/50 shrink-0">En uso hoy:</span>
-                <div className="flex flex-wrap gap-x-6 gap-y-1 font-headline font-bold text-primary/80">
-                  <a href="https://takeros-cdmx.imagineandstamp.site" target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors">Takero's CDMX</a>
-                  <a href="https://candymar.imagineandstamp.site" target="_blank" rel="noreferrer" className="hover:text-secondary transition-colors">Candymar Seafood &amp; Grill</a>
+            <div className="bg-[#FFB02E] text-[#241300]">
+              <div className="max-w-7xl mx-auto px-5 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-6 text-base">
+                <span className="shrink-0 font-medium">En uso hoy:</span>
+                <div className="flex flex-wrap gap-x-7 gap-y-1 font-headline font-extrabold">
+                  <a href="https://takeros-cdmx.imagineandstamp.site" target="_blank" rel="noreferrer" className="hover:underline">Takero's CDMX</a>
+                  <a href="https://candymar.imagineandstamp.site" target="_blank" rel="noreferrer" className="hover:underline">Candymar Seafood &amp; Grill</a>
                   <span>Conocimiento de la Montaña · Izta-Popo</span>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* ── Servicios (mosaico) ───────────────────────────────── */}
-          <section id="servicios" className="scroll-mt-20 max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
-            <Reveal className="max-w-2xl mb-12">
-              <h2 className="font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">
-                Lo que hacemos
-              </h2>
-              <p className="mt-4 text-lg text-primary/70">Todo pensado para el celular de tu cliente y para que el pedido o la cita llegue a tu WhatsApp.</p>
+          {/* ── Servicios: cada uno con su color ───────────────────── */}
+          <section id="servicios" className="scroll-mt-20 max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24">
+            <Reveal className="mb-9 sm:mb-12">
+              <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1] text-[#06103D]">¿Qué necesita tu negocio?</h2>
             </Reveal>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              {/* Menús: tarjeta grande */}
-              <Reveal className="lg:col-span-2 lg:row-span-2">
-                <article id="menus" className="scroll-mt-24 h-full rounded-[28px] bg-primary text-white overflow-hidden grid sm:grid-cols-2">
-                  <div className="p-8 sm:p-10 flex flex-col">
-                    <p className="text-sm font-semibold text-secondary">Lo que más nos piden</p>
-                    <h3 className="mt-3 font-headline font-extrabold text-3xl sm:text-[2.5rem] leading-[1.05] tracking-[-0.02em]">
-                      Menú digital con pedidos a WhatsApp
-                    </h3>
-                    <p className="mt-4 text-white/75 leading-relaxed">
-                      Tu cliente escanea el QR, elige salsas y extras, y el pedido te llega ordenado. Sin pagar el 30% a las apps de reparto.
-                    </p>
-                    <ul className="mt-6 space-y-2.5 text-[15px] text-white/85">
-                      {['Cambias precios sin volver a imprimir', 'Calcula el cambio o copia tu CLABE', 'Taquerías, pizzerías, cafeterías y más'].map((t) => (
-                        <li key={t} className="flex gap-2.5"><Check size={18} className="text-secondary shrink-0 mt-0.5" />{t}</li>
-                      ))}
-                    </ul>
-                    <div className="mt-auto pt-8 flex flex-wrap items-center gap-4">
-                      <p className="font-headline font-extrabold text-3xl">$1,650 <span className="text-base font-semibold text-white/60">un solo pago</span></p>
-                      <a href="/menu-digital/" className="inline-flex items-center gap-1.5 text-sm font-bold text-white hover:text-secondary transition-colors">
-                        Ver detalles <ArrowUpRight size={16} />
-                      </a>
-                    </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+              <Reveal className="col-span-2 lg:row-span-2">
+                <article id="menus" className="scroll-mt-24 h-full max-h-[800px] flex flex-col rounded-[28px] text-white overflow-hidden p-7 pb-0 sm:p-10 sm:pb-0" style={{ background: COLOR.menus }}>
+                  <h3 className="font-headline font-extrabold text-4xl sm:text-5xl leading-[1] tracking-[-0.03em]">Menú digital con pedidos a WhatsApp</h3>
+                  <p className="mt-4 text-[17px] leading-relaxed max-w-md">
+                    Tu cliente escanea el QR, elige salsas y extras, y el pedido te llega ordenado. Sin pagar el 30% a las apps de reparto.
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <p className="font-headline font-extrabold text-3xl">$1,650 <span className="text-base font-semibold">un solo pago</span></p>
+                    <a href="/menu-digital/" className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#8F1233] px-5 py-2.5 text-[15px] font-bold hover:bg-[#FFE9DF] transition-colors">
+                      Ver detalles <ArrowUpRight size={16} />
+                    </a>
                   </div>
-                  <div className="relative min-h-[380px] sm:min-h-0 bg-gradient-to-br from-[#0A3A6E] to-[#001F3F]">
-                    <div className="absolute left-[8%] top-10 w-[46%] -rotate-[4deg]">
+                  <div className="relative flex-1 min-h-[330px] sm:min-h-[400px] mt-8">
+                    <div className="absolute left-[2%] top-0 w-[46%] max-w-[230px] -rotate-[5deg]">
                       <Phone src="/img-demos/demo-antojitos.webp" alt="Demo de menú de antojitos" />
                     </div>
-                    <div className="absolute right-[6%] top-24 w-[46%] rotate-[5deg]">
+                    <div className="absolute right-[2%] top-9 w-[46%] max-w-[230px] rotate-[6deg]">
                       <Phone src="/img-demos/demo-menu.webp" alt="Demo de menú de hamburguesas" />
                     </div>
                   </div>
@@ -510,49 +481,45 @@ export default function HomePage({ products, categories, favorites, toggleFavori
               </Reveal>
 
               {[
-                { id: 'apps', title: 'Agenda de citas', text: 'Barberías, consultorios, salones y gimnasios. Tu cliente elige servicio, día y hora.', price: 'Desde $1,450', img: '/img-demos/demo-barberia.webp', href: '/agenda-de-citas/' },
-                { id: 'webs', title: 'Páginas web', text: 'Rápidas, hechas para el celular y listas para que te encuentren en Google.', price: 'Desde $1,450', img: '/img-demos/web-gym-desktop.webp', href: '/paginas-web/', wide: true },
-                { id: 'tarjetas', title: 'Tarjetas digitales', text: 'Tus servicios, precios, ubicación y contacto en un link o una tarjeta NFC.', price: 'Desde $450', img: '/img-demos/tarjeta-veterinaria.webp', href: '/tarjetas-digitales/' },
-                { id: 'invitaciones', title: 'Invitaciones y video 3D', text: 'Para cumpleaños y fiestas, listas para mandar por WhatsApp.', price: 'Desde $99', img: '/img-demos/videoinvitaciones.webp', href: '#/videoinvitaciones' },
+                { id: 'apps', title: 'Agenda de citas', text: 'Tu cliente elige servicio, día y hora.', price: 'Desde $1,450', img: '/img-demos/demo-barberia.webp', href: '/agenda-de-citas/' },
+                { id: 'webs', title: 'Páginas web', text: 'Listas para que te encuentren en Google.', price: 'Desde $1,450', img: '/img-demos/web-gym-desktop.webp', href: '/paginas-web/', wide: true },
+                { id: 'tarjetas', title: 'Tarjetas digitales', text: 'Servicios, mapa y contacto en un link.', price: 'Desde $450', img: '/img-demos/tarjeta-veterinaria.webp', href: '/tarjetas-digitales/' },
+                { id: 'invitaciones', title: 'Invitaciones y video 3D', text: 'Para mandar por WhatsApp.', price: 'Desde $99', img: '/img-demos/videoinvitaciones.webp', href: '#/videoinvitaciones' },
               ].map((s, i) => (
                 <Reveal key={s.id} delay={0.05 * i}>
-                  <a href={s.href} id={s.id} className="group scroll-mt-24 block h-full rounded-[28px] bg-white border border-primary/[0.08] overflow-hidden hover:shadow-[0_20px_40px_-20px_rgba(0,46,93,0.3)] transition-shadow duration-300">
-                    <div className="relative h-48 bg-[#EEF1F5] overflow-hidden">
-                      <img
-                        src={s.img}
-                        alt={s.title}
-                        loading="lazy"
-                        className={`absolute left-1/2 -translate-x-1/2 top-6 rounded-t-2xl shadow-lg object-cover object-top transition-transform duration-500 ease-out group-hover:-translate-y-1.5 ${s.wide ? 'w-[88%]' : 'w-[52%]'}`}
-                      />
+                  <a href={s.href} id={s.id} className="group relative scroll-mt-24 flex flex-col h-full min-h-[310px] sm:min-h-[390px] rounded-[24px] sm:rounded-[28px] text-white overflow-hidden" style={{ background: COLOR[s.id] }}>
+                    <div className="p-4 sm:p-6 pb-0">
+                      <h3 className="font-headline font-extrabold text-[1.35rem] sm:text-[1.7rem] leading-[1.05] tracking-[-0.02em]">{s.title}</h3>
+                      <p className="mt-2 text-sm sm:text-[15px] leading-snug">{s.text}</p>
+                      <p className="mt-2 font-headline font-extrabold text-base sm:text-lg">{s.price}</p>
                     </div>
-                    <div className="p-6">
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="font-headline font-extrabold text-xl text-primary">{s.title}</h3>
-                        <ArrowUpRight size={20} className="text-primary/30 group-hover:text-secondary transition-colors shrink-0" />
-                      </div>
-                      <p className="mt-2 text-[15px] text-primary/70 leading-relaxed">{s.text}</p>
-                      <p className="mt-4 font-headline font-bold text-primary">{s.price}</p>
+                    <div className="relative flex-1 min-h-[150px] mt-5 overflow-hidden">
+                      {s.wide ? (
+                        <img src={s.img} alt={s.title} loading="lazy" className="absolute left-[10%] top-3 w-[130%] max-w-none -rotate-[4deg] rounded-xl border-4 border-[#0B1B2E] shadow-2xl transition-transform duration-300 ease-out group-hover:-translate-y-2" />
+                      ) : (
+                        <div className="absolute left-1/2 top-3 w-[66%] max-w-[190px] -translate-x-1/2 -rotate-[5deg] transition-transform duration-300 ease-out group-hover:-translate-y-2">
+                          <Phone src={s.img} alt={s.title} />
+                        </div>
+                      )}
                     </div>
                   </a>
                 </Reveal>
               ))}
 
-              <Reveal delay={0.2}>
+              <Reveal className="col-span-2 lg:col-span-4">
                 <a
                   href={whatsappLink('Hola René, necesito algo a la medida para mi negocio')}
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => trackMetaEvent('Contact')}
-                  className="group h-full min-h-[260px] rounded-[28px] bg-secondary text-white p-7 flex flex-col justify-between"
+                  className="group rounded-[28px] bg-[#FFB02E] text-[#241300] p-7 sm:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
                 >
                   <div>
-                    <h3 className="font-headline font-extrabold text-2xl leading-tight">¿Necesitas algo distinto?</h3>
-                    <p className="mt-3 text-[15px] text-white/90 leading-relaxed">
-                      Punto de venta para tu mostrador, catálogo con panel, varias sucursales o una app a tu medida.
-                    </p>
+                    <h3 className="font-headline font-extrabold text-3xl sm:text-4xl leading-tight tracking-[-0.02em]">¿Necesitas algo distinto?</h3>
+                    <p className="mt-2 text-[17px]">Punto de venta, catálogo con panel, varias sucursales o una app a tu medida.</p>
                   </div>
-                  <span className="mt-6 inline-flex items-center gap-2 font-bold">
-                    Cotización según tu negocio <ArrowRight size={18} className="transition-transform duration-200 group-hover:translate-x-1" />
+                  <span className="shrink-0 inline-flex items-center gap-2 font-bold text-lg">
+                    Pide tu cotización <ArrowRight size={20} className="transition-transform duration-200 group-hover:translate-x-1" />
                   </span>
                 </a>
               </Reveal>
@@ -560,23 +527,26 @@ export default function HomePage({ products, categories, favorites, toggleFavori
           </section>
 
           {/* ── Demos ─────────────────────────────────────────────── */}
-          <section className="bg-[#0B1B2E] text-white py-20 sm:py-28 overflow-hidden">
+          <section
+            className="text-white py-16 sm:py-24 overflow-hidden"
+            style={{ background: 'radial-gradient(700px 500px at 90% 100%, #C4128F99, transparent 70%), radial-gradient(800px 500px at 10% 0%, #5A22E8, transparent 75%), #1B0B52' }}
+          >
             <div className="max-w-7xl mx-auto px-5 sm:px-6">
               <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
                 <div className="max-w-xl">
-                  <h2 className="font-headline font-extrabold text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">
+                  <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1]">
                     Pruébalos antes de decidir
                   </h2>
-                  <p className="mt-4 text-lg text-white/70">Son demos que funcionan de verdad. Ábrelos en tu celular, agrega al carrito, agenda una cita.</p>
+                  <p className="mt-4 text-lg text-white/90">Son demos que funcionan de verdad. Ábrelos en tu celular, agrega al carrito, agenda una cita.</p>
                 </div>
-                <a href="#/demos" className="inline-flex items-center gap-2 text-base font-bold text-secondary hover:text-white transition-colors shrink-0">
+                <a href="#/demos" className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-base font-bold bg-secondary hover:bg-[#FFA333] text-[#1B0D00] transition-colors shrink-0 self-start sm:self-auto">
                   Ver todos los demos <ArrowRight size={18} />
                 </a>
               </Reveal>
             </div>
 
             <div
-              className="flex gap-5 overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-4"
+              className="flex gap-5 overflow-x-auto snap-x snap-mandatory hide-scrollbar pt-3 pb-4"
               style={{ paddingInline: EDGE, scrollPaddingInline: EDGE }}
             >
               {SERVICIOS_DEMOS.map((d, i) => (
@@ -590,42 +560,64 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                   className="group snap-start shrink-0 w-[200px] sm:w-[220px]"
                 >
                   <Phone src={`/img-demos/${d.img}.webp`} alt={`Demo ${d.name}`} className="transition-transform duration-300 ease-out group-hover:-translate-y-2" />
-                  <p className="mt-4 text-sm text-white/50">{d.giro}</p>
-                  <p className="font-headline font-bold text-white group-hover:text-secondary transition-colors">{d.name}</p>
+                  <p className="mt-4 text-sm text-white/80">{d.giro}</p>
+                  <p className="font-headline font-bold text-lg text-white group-hover:text-[#FFB02E] transition-colors">{d.name}</p>
                 </motion.a>
               ))}
             </div>
           </section>
 
           {/* ── Cómo trabajamos ───────────────────────────────────── */}
-          <section className="max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
-            <Reveal>
-              <h2 className="font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05] max-w-2xl">
-                Así trabajamos contigo
-              </h2>
-            </Reveal>
-            <ol className="mt-12 grid md:grid-cols-3 gap-10 md:gap-8">
-              {[
-                ['Nos mandas tu información', 'Por WhatsApp: tu menú o lista de servicios, tu logo y tu número. Nada más.'],
-                ['Te mostramos tu demo', 'En menos de 3 días lo ves funcionando en tu celular, con tus productos y tus precios.'],
-                ['Te gusta y lo publicamos', 'Das el 50% de anticipo, hacemos los ajustes y te entregamos tu link y tu QR.'],
-              ].map(([t, d], i) => (
-                <Reveal key={t} delay={i * 0.08}>
-                  <li className="border-t-2 border-primary pt-6">
-                    <span className="font-headline font-extrabold text-6xl text-secondary/90 leading-none">{i + 1}</span>
-                    <h3 className="mt-4 font-headline font-extrabold text-2xl text-primary">{t}</h3>
-                    <p className="mt-2 text-[17px] text-primary/70 leading-relaxed">{d}</p>
+          <section className="bg-[#FFB02E] text-[#241300] overflow-hidden">
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24">
+              <Reveal>
+                <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1]">Tu menú listo en menos de 3 días</h2>
+              </Reveal>
+              <ol className="mt-10 sm:mt-14 grid md:grid-cols-3 gap-12 md:gap-8">
+                {[
+                  ['Nos mandas tu información', 'Por WhatsApp: tu menú o lista de servicios, tu logo y tu número. Nada más.'],
+                  ['Te mostramos tu demo', 'Lo ves funcionando en tu celular, con tus productos y tus precios.'],
+                  ['Te gusta y lo publicamos', 'Das el 50% de anticipo, hacemos los ajustes y te entregamos tu link y tu QR.'],
+                ].map(([t, d], i) => (
+                  <li key={t}>
+                    <Reveal delay={i * 0.08}>
+                      <div className="relative h-56 overflow-hidden rounded-[28px] mb-6" style={{ background: [COLOR.tarjetas, COLOR.apps, COLOR.menus][i] }}>
+                        {i === 0 && (
+                          <div className="p-5 space-y-2.5 text-[15px] font-medium" aria-hidden>
+                            <p className="w-fit ml-auto rounded-2xl rounded-br-[4px] bg-[#D9FDD3] text-[#0B2B14] px-4 py-2.5">Hola, este es mi menú</p>
+                            <img src="/img-demos/platillo-costra.webp" alt="" loading="lazy" className="ml-auto h-20 w-28 object-cover rounded-2xl rounded-br-[4px] border-4 border-[#D9FDD3]" />
+                            <p className="w-fit rounded-2xl rounded-bl-[4px] bg-white text-[#1A1C1C] px-4 py-2.5">¡Recibido! Te preparo tu demo</p>
+                          </div>
+                        )}
+                        {i === 1 && (
+                          <div className="absolute left-1/2 -translate-x-1/2 top-7 w-[180px] rotate-[5deg]"><Phone src="/img-demos/demo-taqueria.webp" alt="Demo de menú en el celular" /></div>
+                        )}
+                        {i === 2 && (
+                          <>
+                            <div className="absolute left-[8%] top-9 w-[150px] -rotate-[6deg]"><Phone src="/img-demos/salon-unas.webp" alt="Demo de salón de uñas" /></div>
+                            <div className="absolute right-[8%] top-16 w-[150px] rotate-[6deg]"><Phone src="/img-demos/lavanderia.webp" alt="Demo de lavandería" /></div>
+                          </>
+                        )}
+                      </div>
+                      <div className="flex gap-4">
+                        <span className="font-headline font-extrabold text-7xl leading-[0.8] tracking-[-0.05em]">{i + 1}</span>
+                        <div>
+                          <h3 className="font-headline font-extrabold text-2xl leading-tight">{t}</h3>
+                          <p className="mt-2 text-[17px] leading-relaxed">{d}</p>
+                        </div>
+                      </div>
+                    </Reveal>
                   </li>
-                </Reveal>
-              ))}
-            </ol>
+                ))}
+              </ol>
+            </div>
           </section>
 
           {/* ── Precios con pestañas ─────────────────────────────── */}
-          <section id="precios" className="scroll-mt-20 bg-white border-y border-primary/[0.06] py-20 sm:py-28">
+          <section id="precios" className="scroll-mt-20 bg-white py-16 sm:py-24">
             <div className="max-w-7xl mx-auto px-5 sm:px-6">
               <Reveal className="max-w-2xl">
-                <h2 className="font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">Precios claros</h2>
+                <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1] text-[#06103D]">Precios claros</h2>
                 <p className="mt-4 text-lg text-primary/70">Un solo pago, sin mensualidades obligatorias. Precios en pesos mexicanos.</p>
               </Reveal>
 
@@ -636,8 +628,9 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                     role="tab"
                     aria-selected={priceTab === t.id}
                     onClick={() => setPriceTab(t.id)}
+                    style={priceTab === t.id ? { background: COLOR[t.id] } : undefined}
                     className={`shrink-0 px-5 py-2.5 rounded-full text-[15px] font-semibold transition-colors duration-200 ${
-                      priceTab === t.id ? 'bg-primary text-white' : 'bg-primary/[0.05] text-primary/70 hover:bg-primary/10'
+                      priceTab === t.id ? 'text-white' : 'bg-primary/[0.05] text-primary/70 hover:bg-primary/10'
                     }`}
                   >
                     {t.label}
@@ -658,19 +651,20 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                     {tab.plans.map((p) => (
                       <div
                         key={p.name}
-                        className={`relative rounded-3xl p-7 flex flex-col ${p.featured ? 'bg-primary text-white' : 'bg-[#F9F7F2] text-primary border border-primary/[0.08]'}`}
+                        className={`relative rounded-3xl p-7 flex flex-col ${p.featured ? 'text-white' : 'bg-[#F1F3FF] text-[#06103D]'}`}
+                        style={p.featured ? { background: COLOR[tab.id] } : undefined}
                       >
                         {p.featured && (
-                          <span className="absolute top-6 right-6 text-xs font-bold text-secondary">El más pedido</span>
+                          <span className="self-start mb-3 rounded-full bg-[#FFB02E] text-[#241300] px-3 py-1 text-sm font-bold">El más pedido</span>
                         )}
                         <h3 className="font-headline font-bold text-lg">{p.name}</h3>
-                        <p className="mt-3 font-headline font-extrabold text-4xl tracking-tight">
+                        <p className="mt-3 font-headline font-extrabold text-5xl tracking-[-0.03em]">
                           {p.price}
-                          {p.note && <span className={`block text-sm font-semibold mt-1 ${p.featured ? 'text-white/60' : 'text-primary/50'}`}>{p.note}</span>}
+                          {p.note && <span className={`block text-sm font-semibold tracking-normal mt-1.5 ${p.featured ? 'text-white/90' : 'text-primary/75'}`}>{p.note}</span>}
                         </p>
-                        <ul className={`mt-6 space-y-2.5 text-[15px] ${p.featured ? 'text-white/85' : 'text-primary/75'}`}>
+                        <ul className={`mt-6 mb-8 space-y-2.5 text-[15px] ${p.featured ? 'text-white' : 'text-primary/85'}`}>
                           {p.items.map((it) => (
-                            <li key={it} className="flex gap-2.5"><Check size={17} className="text-secondary shrink-0 mt-0.5" strokeWidth={2.5} />{it}</li>
+                            <li key={it} className="flex gap-2.5"><Check size={17} className={`shrink-0 mt-0.5 ${p.featured ? 'text-[#FFD08A]' : 'text-[#0059E8]'}`} strokeWidth={3} />{it}</li>
                           ))}
                         </ul>
                         <a
@@ -678,8 +672,8 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                           target="_blank"
                           rel="noreferrer"
                           onClick={() => trackMetaEvent('Contact')}
-                          className={`mt-8 pt-0 inline-flex items-center justify-center gap-2 rounded-full py-3 font-bold text-[15px] transition-colors duration-200 ${
-                            p.featured ? 'bg-secondary hover:bg-[#E67E00] text-white' : 'border border-primary/20 hover:border-secondary hover:text-secondary'
+                          className={`mt-auto inline-flex items-center justify-center gap-2 rounded-full py-3 font-bold text-[15px] transition-colors duration-200 ${
+                            p.featured ? 'bg-secondary hover:bg-[#FFA333] text-[#1B0D00]' : 'bg-[#06103D] hover:bg-[#0059E8] text-white'
                           }`}
                         >
                           Lo quiero <ArrowRight size={16} />
@@ -693,24 +687,24 @@ export default function HomePage({ products, categories, favorites, toggleFavori
           </section>
 
           {/* ── Taller ────────────────────────────────────────────── */}
-          <section id="taller" className="scroll-mt-20 max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
+          <section id="taller" className="scroll-mt-20 text-white overflow-hidden" style={{ background: 'radial-gradient(700px 500px at 95% 5%, #00A3C7, transparent 70%), linear-gradient(160deg, #0059E8, #023A9C)' }}>
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24">
             <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
               <Reveal>
-                <div className="rounded-[28px] overflow-hidden aspect-[4/3] bg-primary/5">
+                <div className="rounded-[28px] overflow-hidden aspect-[4/3] border-[6px] border-white -rotate-2 shadow-2xl">
                   <img src={TALLER_IMG} alt="Taller de Imagine & Stamp con plancha de sublimación, vinil y playeras" loading="lazy" className="w-full h-full object-cover" />
                 </div>
               </Reveal>
               <Reveal delay={0.08}>
-                <p className="text-sm font-semibold text-secondary">Del celular a la mesa</p>
-                <h2 className="mt-3 font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">
+                <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1]">
                   También lo imprimimos
                 </h2>
-                <p className="mt-5 text-lg text-primary/70 leading-relaxed">
+                <p className="mt-5 text-lg text-white leading-relaxed">
                   Tenemos taller propio de sublimación, DTF y vinil. Tu QR no llega en un archivo: llega pegado en la mesa.
                 </p>
-                <ul className="mt-7 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[16px] text-primary/85">
+                <ul className="mt-7 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[16px] font-medium">
                   {['Stickers QR para mesa, contra agua y grasa', 'Displays de acrílico para barra', 'Playeras y mandiles con tu logo', 'Etiquetas escolares'].map((t) => (
-                    <li key={t} className="flex gap-2.5"><Check size={18} className="text-secondary shrink-0 mt-0.5" strokeWidth={2.5} />{t}</li>
+                    <li key={t} className="flex gap-2.5"><Check size={18} className="text-[#FFB02E] shrink-0 mt-0.5" strokeWidth={2.5} />{t}</li>
                   ))}
                 </ul>
                 <div className="mt-9 flex flex-col sm:flex-row gap-3">
@@ -718,7 +712,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                     href={whatsappLink('Hola René, quiero cotizar stickers QR, displays o playeras')}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-bold text-[15px] bg-secondary hover:bg-[#E67E00] text-white transition-colors duration-200"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-bold text-[15px] bg-secondary hover:bg-[#FFA333] text-[#1B0D00] transition-colors duration-200"
                   >
                     Cotizar impresión
                   </a>
@@ -735,7 +729,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                   transition={{ duration: 0.35, ease: EASE }}
                   className="overflow-hidden"
                 >
-                  <div className="mt-12 bg-white rounded-[28px] p-6 sm:p-10 border border-primary/[0.08]">
+                  <div className="mt-14 bg-white text-[#1A1C1C] rounded-[28px] p-6 sm:p-10 border border-primary/[0.08]">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                       <h3 className="font-headline font-extrabold text-2xl text-primary">Catálogo de artículos</h3>
                       <div className="relative w-full md:w-72">
@@ -756,7 +750,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                           key={cat.id}
                           onClick={() => setSelectedPhysicalCat(cat.id)}
                           className={`px-4 py-2 rounded-full text-sm font-semibold shrink-0 transition-colors ${
-                            selectedPhysicalCat === cat.id ? 'bg-primary text-white' : 'bg-primary/[0.05] text-primary/70 hover:bg-primary/10'
+                            selectedPhysicalCat === cat.id ? 'bg-[#0059E8] text-white' : 'bg-primary/[0.05] text-primary/70 hover:bg-primary/10'
                           }`}
                         >
                           {cat.name}
@@ -766,7 +760,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                     {filteredPhysicalProducts.length > 0 ? (
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                         {filteredPhysicalProducts.slice(0, 12).map((prod) => (
-                          <div key={prod.id} className="bg-[#F9F7F2] rounded-2xl p-3 border border-primary/[0.08] flex flex-col justify-between group">
+                          <div key={prod.id} className="bg-[#F1F3FF] rounded-2xl p-3 flex flex-col justify-between group">
                             <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-white">
                               <img src={prod.image} alt={prod.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                               <button
@@ -778,10 +772,10 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                               </button>
                             </div>
                             <h4 className="font-headline font-bold text-sm text-primary truncate">{prod.name}</h4>
-                            <p className="text-xs text-primary/60 line-clamp-1 mb-3">{prod.description}</p>
+                            <p className="text-sm text-primary/75 line-clamp-1 mb-3">{prod.description}</p>
                             <div className="flex items-center justify-between mt-auto">
                               <span className="font-headline font-extrabold text-sm text-primary">${prod.price} MXN</span>
-                              <button onClick={() => addToCart(prod)} className="p-2 rounded-lg bg-secondary hover:bg-[#E67E00] text-white transition-colors" aria-label={`Agregar ${prod.name} al carrito`}>
+                              <button onClick={() => addToCart(prod)} className="p-2 rounded-lg bg-secondary hover:bg-[#FFA333] text-[#1B0D00] transition-colors" aria-label={`Agregar ${prod.name} al carrito`}>
                                 <Plus size={14} />
                               </button>
                             </div>
@@ -795,35 +789,36 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                 </motion.div>
               )}
             </AnimatePresence>
+            </div>
           </section>
 
           {/* ── Preguntas frecuentes ──────────────────────────────── */}
-          <section id="faq" className="scroll-mt-20 bg-white border-y border-primary/[0.06] py-20 sm:py-28">
+          <section id="faq" className="scroll-mt-20 bg-[#F3EDFF] py-16 sm:py-24">
             <div className="max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16">
               <Reveal>
-                <h2 className="font-headline font-extrabold text-primary text-4xl sm:text-5xl tracking-[-0.02em] leading-[1.05]">Preguntas frecuentes</h2>
-                <p className="mt-4 text-lg text-primary/70">¿Te quedó otra duda? Escríbenos y te contesta una persona, no un robot.</p>
+                <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1] text-[#2A0E73]">Preguntas frecuentes</h2>
+                <p className="mt-4 text-lg text-[#2A0E73]">¿Te quedó otra duda? Escríbenos y te contesta una persona, no un robot.</p>
                 <a
                   href={whatsappLink('Hola René, tengo una duda sobre sus servicios')}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 font-bold text-secondary hover:text-primary transition-colors"
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#4BE584] text-[#032510] px-6 py-3.5 font-bold transition-colors"
                 >
                   Preguntar por WhatsApp <ArrowRight size={18} />
                 </a>
               </Reveal>
-              <div className="divide-y divide-primary/[0.08] border-y border-primary/[0.08]">
+              <div className="space-y-3">
                 {FAQS.map((f, i) => {
                   const open = openFaqIndex === i;
                   return (
-                    <div key={f.q}>
+                    <div key={f.q} className={`rounded-3xl px-5 sm:px-7 transition-colors duration-200 ${open ? 'text-white' : 'bg-white text-[#2A0E73]'}`} style={open ? { background: COLOR.apps } : undefined}>
                       <button
                         onClick={() => setOpenFaqIndex(open ? null : i)}
                         aria-expanded={open}
-                        className="w-full text-left py-5 flex items-center justify-between gap-6 font-headline font-bold text-lg text-primary hover:text-secondary transition-colors duration-200"
+                        className="w-full text-left py-5 flex items-center justify-between gap-6 font-headline font-bold text-lg"
                       >
                         {f.q}
-                        <ChevronDown size={20} className={`shrink-0 text-primary/40 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={20} className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                       </button>
                       <AnimatePresence initial={false}>
                         {open && (
@@ -834,7 +829,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                             transition={{ duration: 0.25, ease: EASE }}
                             className="overflow-hidden"
                           >
-                            <p className="pb-6 text-[16px] text-primary/70 leading-relaxed max-w-2xl">{f.a}</p>
+                            <p className="pb-6 text-[17px] text-white leading-relaxed max-w-2xl">{f.a}</p>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -846,34 +841,36 @@ export default function HomePage({ products, categories, favorites, toggleFavori
           </section>
 
           {/* ── Cierre ────────────────────────────────────────────── */}
-          <section className="max-w-7xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
-            <Reveal>
-              <div className="rounded-[32px] bg-primary text-white px-7 py-14 sm:px-16 sm:py-20 grid lg:grid-cols-[1.3fr_0.7fr] gap-10 items-end">
-                <div>
-                  <h2 className="font-headline font-extrabold text-4xl sm:text-6xl tracking-[-0.03em] leading-[1.02]">
-                    Platícanos de tu negocio.
+          <section className="text-white overflow-hidden" style={LUCES}>
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 pt-16 sm:pt-24 pb-10">
+              <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
+                <Reveal>
+                  <h2 className="font-headline font-extrabold text-[3.3rem] sm:text-7xl tracking-[-0.04em] leading-[0.96]">
+                    Platícanos de tu <span className="text-[#FFA52E]">negocio.</span>
                   </h2>
-                  <p className="mt-5 text-lg text-white/75 max-w-xl">
+                  <p className="mt-6 text-lg sm:text-xl text-[#E3E8FF] max-w-xl leading-relaxed">
                     Cuéntanos qué vendes y en menos de 3 días te mostramos cómo se vería funcionando en tu celular.
                   </p>
-                </div>
-                <div className="flex flex-col gap-3 lg:items-end">
                   <a
                     href={whatsappLink('Hola René, me gustaría platicar sobre un proyecto para mi negocio')}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => trackMetaEvent('Contact')}
-                    className="inline-flex items-center justify-center gap-2 bg-secondary hover:bg-[#E67E00] text-white px-8 py-4 rounded-full font-bold text-base transition-colors duration-200"
+                    className="mt-8 inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#4BE584] text-[#032510] px-8 py-4 rounded-full font-bold text-lg transition-colors duration-200"
                   >
-                    <MessageCircle size={19} />
+                    <MessageCircle size={20} />
                     Escribir al 56 5046 9993
                   </a>
-                  <span className="text-sm text-white/50">Lunes a viernes 9:00 a 18:00 · Sábado 10:00 a 14:00</span>
+                  <p className="mt-4 text-[15px] text-white/85">Lunes a viernes 9:00 a 18:00 · Sábado 10:00 a 14:00</p>
+                </Reveal>
+                <div className="relative h-[330px] sm:h-[400px] w-full max-w-[520px] mx-auto overflow-hidden">
+                  <div className="absolute left-[5%] top-20 w-[34%] -rotate-[8deg]"><Phone src="/img-demos/consultorio-dental.webp" alt="Demo de consultorio dental" /></div>
+                  <div className="absolute right-[5%] top-20 w-[34%] rotate-[8deg]"><Phone src="/img-demos/demo-gym.webp" alt="Demo de gimnasio" /></div>
+                  <div className="absolute left-1/2 -translate-x-1/2 top-3 w-[40%]"><Phone src="/img-demos/demo-taqueria.webp" alt="Demo de taquería" /></div>
                 </div>
               </div>
-            </Reveal>
 
-            <nav aria-label="Servicios" className="mt-12 flex flex-wrap gap-x-8 gap-y-3 justify-center text-[15px] font-semibold text-primary/60">
+            <nav aria-label="Servicios" className="pt-8 border-t border-white/25 flex flex-wrap gap-x-8 gap-y-3 lg:justify-center text-[15px] font-semibold text-white/90">
               {[
                 ['Páginas web', '/paginas-web/'],
                 ['Apps para negocios', '/aplicaciones-para-negocios/'],
@@ -885,9 +882,10 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                 ['Videos para negocios', '/videos-para-negocios/'],
                 ['Hosting y dominio', '/hosting-y-dominio/'],
               ].map(([label, href]) => (
-                <a key={href} href={href} className="hover:text-secondary transition-colors">{label}</a>
+                <a key={href} href={href} className="hover:text-[#FFB02E] transition-colors">{label}</a>
               ))}
             </nav>
+            </div>
           </section>
         </main>
 
