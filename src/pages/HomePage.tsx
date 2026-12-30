@@ -316,7 +316,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
 
   const navItems: [string, string][] = [
     ['Servicios', 'servicios'],
-    ['Apps', 'aplicaciones'],
+    ['Aplicaciones', 'aplicaciones'],
     ['Videos', 'videos'],
     ['Impresión DTF', 'taller'],
     ['Precios', 'precios'],
@@ -424,7 +424,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                   transition={{ duration: 0.55, ease: EASE, delay: 0.08 }}
                   className="mt-6 text-lg sm:text-xl text-[#E3E8FF] leading-relaxed max-w-xl"
                 >
-                  Páginas web, apps, menús digitales, videos e impresión DTF. Todo con la misma persona, sin mensualidades obligatorias y directo por WhatsApp.
+                  Páginas web, aplicaciones, menús digitales, videos e impresión DTF. Todo con la misma persona, sin mensualidades obligatorias y directo por WhatsApp.
                 </motion.p>
 
                 <motion.div
@@ -545,7 +545,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
 
               {[
                 { id: 'menus', title: 'Menú digital', text: 'El pedido llega ordenado a tu WhatsApp.', price: '$1,650 un solo pago', img: '/img-demos/demo-taqueria.webp', href: '/menu-digital/' },
-                { id: 'apps-negocio', color: 'aplicaciones', title: 'Apps para tu negocio', text: 'Se abren con un link, sin tiendas de apps.', price: 'Desde $1,450', img: '/img-demos/demo-gym-rutinas.webp', href: '/aplicaciones-para-negocios/' },
+                { id: 'apps-negocio', color: 'aplicaciones', title: 'Aplicaciones para tu negocio', text: 'Se abren con un link, sin tiendas de apps.', price: 'Desde $1,450', img: '/img-demos/demo-gym-rutinas.webp', href: '/aplicaciones-para-negocios/' },
                 { id: 'apps', title: 'Agenda de citas', text: 'Tu cliente elige servicio, día y hora.', price: 'Desde $1,450', img: '/img-demos/demo-barberia.webp', href: '/agenda-de-citas/' },
                 { id: 'video-negocio', color: 'videos', title: 'Videos para tu negocio', text: 'Para Reels, TikTok y anuncios.', price: 'Cotización', img: '/img-demos/video-3d.webp', href: '/videos-para-negocios/' },
                 { id: 'dtf-textil', color: 'textil', title: 'Impresión DTF textil', text: 'Para playeras, gorras y bolsas.', price: '$180 el pliego', img: '/img-demos/dtf-textil.webp', href: '#taller', suelto: true },
