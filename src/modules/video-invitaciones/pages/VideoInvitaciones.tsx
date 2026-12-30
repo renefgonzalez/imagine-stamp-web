@@ -10,7 +10,7 @@ export const VideoInvitaciones: React.FC = () => {
   const [isPlayingHero, setIsPlayingHero] = useState(true);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
 
-  const [paqueteSeleccionado, setPaqueteSeleccionado] = useState<PaqueteInvitacion>(inviteConfig.paquetes[1]);
+  const [paqueteSeleccionado, setPaqueteSeleccionado] = useState<PaqueteInvitacion>(inviteConfig.paquetes[2]);
   const [temaSeleccionado, setTemaSeleccionado] = useState<string>('Guerreras K-Pop / Idols');
   const [temaPersonalizado, setTemaPersonalizado] = useState<string>('');
   const [nombreFestejado, setNombreFestejado] = useState<string>('');
@@ -201,11 +201,11 @@ export const VideoInvitaciones: React.FC = () => {
             Elige el formato ideal para tu fiesta 🎈
           </h2>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Tenemos 4 formatos adaptados a tu gusto y presupuesto.
+            Tenemos 6 formatos adaptados a tu gusto y presupuesto.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
           {inviteConfig.paquetes.map((pkg) => {
             const isSelected = paqueteSeleccionado.id === pkg.id;
             return (
@@ -294,7 +294,7 @@ export const VideoInvitaciones: React.FC = () => {
               { id: 'video animado', label: 'Video Animado ($399)' },
               { id: 'cinemática', label: 'Historia ($499)' },
               { id: 'protagonista', label: 'Protagonista 3D ($699)' },
-              { id: 'interactiva', label: 'Interactiva ($99)' }
+              { id: 'interactiva', label: 'Interactiva ($120)' }
             ].map(f => (
               <button
                 key={f.id}
@@ -425,7 +425,7 @@ export const VideoInvitaciones: React.FC = () => {
 
           <div className="mt-10 text-center">
             <button
-              onClick={() => scrollToCotizador(inviteConfig.paquetes[3])}
+              onClick={() => scrollToCotizador(inviteConfig.paquetes[5])}
               className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold text-sm hover:scale-105 transition-all shadow-lg shadow-pink-500/30"
             >
               Quiero la de mi hijo en 3D ($699)

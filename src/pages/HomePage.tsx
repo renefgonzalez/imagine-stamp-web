@@ -5,6 +5,7 @@ import {
   Heart, Menu
 } from 'lucide-react';
 import logo from '../logo.webp';
+import { LUCES } from '../utils/estiloVivo';
 import { CartButton } from '../components/common/CartButton';
 import { GlobalFooter } from '../components/common/GlobalFooter';
 import { trackMetaEvent } from '../utils/metaPixel';
@@ -26,12 +27,6 @@ interface HomePageProps {
   addToCart: (product: Product) => void;
 }
 
-/** Fondo oscuro con luces de la portada y del cierre. */
-const LUCES = {
-  background:
-    'radial-gradient(720px 560px at 82% 30%, #7A1FE0CC, transparent 70%), radial-gradient(620px 520px at 58% 100%, #FF5A00A8, transparent 70%), radial-gradient(700px 600px at 5% 10%, #0067FFB0, transparent 70%), #06103D',
-};
-
 /** Color de cada servicio: el mismo en su tarjeta y en su pestaña de precios. */
 const COLOR: Record<string, string> = {
   menus: 'linear-gradient(150deg, #D93600, #B8174A)',
@@ -39,6 +34,10 @@ const COLOR: Record<string, string> = {
   webs: 'linear-gradient(150deg, #0059E8, #023A9C)',
   tarjetas: 'linear-gradient(150deg, #00796B, #004D5C)',
   invitaciones: 'linear-gradient(150deg, #C4128F, #7A1FD0)',
+  aplicaciones: 'linear-gradient(150deg, #3730A3, #0F1A5C)',
+  videos: 'linear-gradient(150deg, #C2410C, #7C1D3F)',
+  textil: 'linear-gradient(150deg, #15803D, #064E3B)',
+  impresion: 'linear-gradient(150deg, #0E7490, #0B3B66)',
 };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -75,6 +74,19 @@ function Phone({ src, alt, className = '', children }: { src?: string; alt: stri
   );
 }
 
+/** Video corto sin sonido: carga y corre solo al estar a la vista; con «reducir movimiento» queda la foto. */
+function VideoEnVista({ src, poster }: { src: string; poster: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  React.useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.3 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" className="w-full h-full object-cover" aria-label="Personaje animado 3D presentando una hamburguesa" />;
+}
+
 const SERVICIOS_DEMOS = [
   { img: 'demo-taqueria', giro: 'Taquería', name: 'Taquería El Trompo', route: '#/demo-taqueria' },
   { img: 'demo-barberia', giro: 'Barbería con agenda', name: "Gentleman's Cut", route: '#/demo-barberia' },
@@ -87,30 +99,8 @@ const SERVICIOS_DEMOS = [
   { img: 'demo-menu', giro: 'Hamburguesas', name: 'Burger & Co', route: '#/demo-menu' },
 ];
 
-type Plan = { name: string; price: string; note?: string; items: string[]; featured?: boolean; msg: string };
+type Plan = { name: string; price: string; note?: string; items: string[]; featured?: boolean; tag?: string; msg: string };
 const PRECIOS: { id: string; label: string; intro: string; plans: Plan[] }[] = [
-  {
-    id: 'menus',
-    label: 'Menús y apps',
-    intro: 'Menú, catálogo o agenda que tus clientes abren con un QR o un link. Los pedidos llegan a tu WhatsApp.',
-    plans: [
-      {
-        name: 'Menú o catálogo', price: '$1,650', featured: true,
-        items: ['Hasta 50 productos (+$250 por cada 25 más)', 'Carrito y pedido directo a tu WhatsApp', 'Código QR en alta resolución', 'Cambios después: $150 a $250'],
-        msg: 'Hola René, me interesa el menú digital de $1,650',
-      },
-      {
-        name: 'Con panel para ti', price: '$3,490',
-        items: ['Cambias precios y productos tú mismo', 'Historial de pedidos de tus clientes', 'Dominio propio el primer año', 'Display acrílico QR para tu mostrador'],
-        msg: 'Hola René, me interesa la app con panel de $3,490',
-      },
-      {
-        name: 'A tu medida', price: 'Cotización', note: 'según tu negocio',
-        items: ['Varias sucursales', 'Punto de venta para tu mostrador', 'Cobros con tarjeta y SPEI', 'Cupones y programa de lealtad'],
-        msg: 'Hola René, quiero cotizar una app a la medida para mi negocio',
-      },
-    ],
-  },
   {
     id: 'webs',
     label: 'Páginas web',
@@ -135,6 +125,72 @@ const PRECIOS: { id: string; label: string; intro: string; plans: Plan[] }[] = [
         name: 'Tienda en línea', price: '$4,200',
         items: ['Carrito de compras', 'Pagos con tarjeta, Mercado Pago y OXXO', 'Tú subes productos y fotos', 'Aviso de cada pedido a tu WhatsApp'],
         msg: 'Hola René, me interesa la tienda en línea de $4,200',
+      },
+    ],
+  },
+  {
+    id: 'menus',
+    label: 'Menús y apps',
+    intro: 'Menú, catálogo o agenda que tus clientes abren con un QR o un link. Los pedidos llegan a tu WhatsApp.',
+    plans: [
+      {
+        name: 'Menú o catálogo', price: '$1,650', featured: true,
+        items: ['Hasta 50 productos (+$250 por cada 25 más)', 'Carrito y pedido directo a tu WhatsApp', 'Código QR en alta resolución', 'Cambios después: $150 a $250'],
+        msg: 'Hola René, me interesa el menú digital de $1,650',
+      },
+      {
+        name: 'Con panel para ti', price: '$3,490',
+        items: ['Cambias precios y productos tú mismo', 'Historial de pedidos de tus clientes', 'Dominio propio el primer año', 'Display acrílico QR para tu mostrador'],
+        msg: 'Hola René, me interesa la app con panel de $3,490',
+      },
+      {
+        name: 'A tu medida', price: 'Cotización', note: 'según tu negocio',
+        items: ['Varias sucursales', 'Punto de venta para tu mostrador', 'Cobros con tarjeta y SPEI', 'Cupones y programa de lealtad'],
+        msg: 'Hola René, quiero cotizar una app a la medida para mi negocio',
+      },
+    ],
+  },
+  {
+    id: 'videos',
+    label: 'Videos',
+    intro: 'Videos verticales para Reels, TikTok, Shorts y anuncios. El precio depende de la duración y de lo que necesites contar.',
+    plans: [
+      {
+        name: 'Video de tu negocio', price: 'Cotización', note: 'según tu negocio',
+        items: ['Muestra tu producto, local o servicio', 'Texto en pantalla y música', 'Llamado directo a tu WhatsApp'],
+        msg: 'Hola René, quiero cotizar un video para mi negocio',
+      },
+      {
+        name: 'Personaje animado 3D', price: 'Cotización', note: 'según tu negocio', featured: true, tag: 'El más llamativo',
+        items: ['Personaje con tu logo en la ropa', 'Voz en español mexicano', 'Explica lo que vendes'],
+        msg: 'Hola René, quiero cotizar un video con personaje animado 3D',
+      },
+      {
+        name: 'Varios videos', price: 'Cotización', note: 'según la cantidad',
+        items: ['Distintos temas con el mismo estilo', 'Listos para publicar', 'Pensados para tu giro'],
+        msg: 'Hola René, quiero cotizar varios videos para mis redes',
+      },
+    ],
+  },
+  {
+    id: 'impresion',
+    label: 'Impresión DTF',
+    intro: 'Pliego de 58 × 100 cm sobre pedido. Mandas tu diseño listo en PNG sin fondo y lo imprimimos. El envío se cobra aparte.',
+    plans: [
+      {
+        name: 'DTF textil', price: '$180', note: 'pliego de 58 × 100 cm',
+        items: ['Para playeras, sudaderas, gorras y bolsas', 'Se fija con plancha de calor', 'Colores vivos en tela clara u oscura'],
+        msg: 'Hola René, quiero cotizar impresión DTF textil',
+      },
+      {
+        name: 'DTF UV', price: '$445', note: 'pliego de 58 × 100 cm', featured: true, tag: 'Sin plancha',
+        items: ['Para termos, vasos, vidrio y acrílico', 'Se pega a mano, sin calor', 'Acabado brillante con relieve'],
+        msg: 'Hola René, quiero cotizar impresión DTF UV',
+      },
+      {
+        name: 'Producto terminado', price: 'Cotización', note: 'según la cantidad',
+        items: ['Playeras, mandiles y uniformes con tu logo', 'Stickers QR para tus mesas', 'Displays de acrílico para tu barra'],
+        msg: 'Hola René, quiero cotizar productos impresos con mi logo',
       },
     ],
   },
@@ -165,9 +221,11 @@ const PRECIOS: { id: string; label: string; intro: string; plans: Plan[] }[] = [
     label: 'Invitaciones',
     intro: 'Para cumpleaños y fiestas. Formato vertical, listo para mandar por WhatsApp y subir a estados.',
     plans: [
-      { name: 'Interactiva', price: '$99', items: ['Botones a WhatsApp y Google Maps', 'Hecha para el celular', 'Lista en 24 horas'], msg: 'Hola René, me interesa la invitación interactiva de $99' },
+      { name: 'Imagen', price: '$99', items: ['Diseño con tu tema', 'Datos completos del evento', 'Lista en 24 horas'], msg: 'Hola René, me interesa la invitación en imagen de $99' },
+      { name: 'Interactiva en PDF', price: '$120', items: ['Botón con el mapa', 'Confirmación por WhatsApp', 'Lista en 24 horas'], msg: 'Hola René, me interesa la invitación interactiva de $120' },
       { name: 'Video animado', price: '$399', featured: true, items: ['Video vertical HD', 'Con la foto del festejado', 'Música y efectos'], msg: 'Hola René, me interesa el video animado de $399' },
       { name: 'Historia cinemática', price: '$499', items: ['Historia en 3 actos', 'Animaciones del tema que elijas', 'Voz profesional mexicana'], msg: 'Hola René, me interesa la historia cinemática de $499' },
+      { name: 'Invitación web', price: '$599', items: ['Cuenta regresiva, fotos y música', 'Mapa y mesa de regalos', 'Confirmación por WhatsApp'], msg: 'Hola René, me interesa la invitación web de $599' },
       { name: 'Protagonista 3D', price: '$699', items: ['Su cara en un personaje animado 3D', 'Canción con su nombre', 'El personaje habla'], msg: 'Hola René, me interesa el Protagonista 3D de $699' },
     ],
   },
@@ -206,7 +264,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
   const [catalogSearch, setCatalogSearch] = useState('');
   const [selectedPhysicalCat, setSelectedPhysicalCat] = useState('all');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-  const [priceTab, setPriceTab] = useState('menus');
+  const [priceTab, setPriceTab] = useState('webs');
   const cartCount = useCartStore((s) => s.totalItems());
 
   const heroRef = useRef<HTMLElement>(null);
@@ -250,16 +308,18 @@ export default function HomePage({ products, categories, favorites, toggleFavori
   React.useEffect(() => {
     const raw = window.location.hash || window.location.pathname;
     const cleanId = raw.replace(/^#\/?/, '').replace(/\/$/, '').toLowerCase();
-    const map: Record<string, string> = { preguntas: 'faq', aplicaciones: 'apps' };
-    if (['apps', 'aplicaciones', 'menus', 'webs', 'tarjetas', 'invitaciones', 'taller', 'faq', 'preguntas', 'precios', 'servicios'].includes(cleanId)) {
+    const map: Record<string, string> = { preguntas: 'faq', impresion: 'taller', dtf: 'taller' };
+    if (['apps', 'aplicaciones', 'menus', 'webs', 'tarjetas', 'invitaciones', 'taller', 'videos', 'impresion', 'dtf', 'faq', 'preguntas', 'precios', 'servicios'].includes(cleanId)) {
       setTimeout(() => document.getElementById(map[cleanId] ?? cleanId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
     }
   }, []);
 
   const navItems: [string, string][] = [
     ['Servicios', 'servicios'],
+    ['Apps', 'aplicaciones'],
+    ['Videos', 'videos'],
+    ['Impresión DTF', 'taller'],
     ['Precios', 'precios'],
-    ['Impresión', 'taller'],
     ['Preguntas', 'faq'],
   ];
 
@@ -278,7 +338,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
               </span>
             </a>
 
-            <nav className="hidden lg:flex items-center gap-7" aria-label="Secciones">
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-7" aria-label="Secciones">
               {navItems.map(([label, id]) => (
                 <button key={id} onClick={() => scrollToSection(id)} className="text-sm font-semibold text-white/85 hover:text-white transition-colors duration-200">
                   {label}
@@ -355,7 +415,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                   transition={{ duration: 0.55, ease: EASE }}
                   className="font-headline font-extrabold tracking-[-0.04em] leading-[0.96] text-[3.3rem] sm:text-7xl xl:text-[5.4rem]"
                 >
-                  Tus clientes <span className="text-[#FFA52E]">piden.</span> Tú lo recibes en <span className="text-[#3CF07F]">WhatsApp.</span>
+                  Hacemos que tu negocio <span className="text-[#FFA52E]">se vea</span> y <span className="text-[#3CF07F]">venda.</span>
                 </motion.h1>
 
                 <motion.p
@@ -364,7 +424,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                   transition={{ duration: 0.55, ease: EASE, delay: 0.08 }}
                   className="mt-6 text-lg sm:text-xl text-[#E3E8FF] leading-relaxed max-w-xl"
                 >
-                  Menús digitales, agendas de citas y páginas web para tu negocio. Pagas una vez, sin comisión por pedido, y hablas directo con quien lo hace.
+                  Páginas web, apps, menús digitales, videos e impresión DTF. Todo con la misma persona, sin mensualidades obligatorias y directo por WhatsApp.
                 </motion.p>
 
                 <motion.div
@@ -390,7 +450,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                 </motion.div>
 
                 <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold">
-                  {['Un solo pago', '0% de comisión por pedido', 'Ves tu demo antes de pagar'].map((t) => (
+                  {['Un solo pago', 'Sin comisión por pedido', 'Ves tu demo antes de pagar'].map((t) => (
                     <li key={t} className="flex items-center gap-2">
                       <Check size={17} className="text-[#3CF07F]" strokeWidth={3} />
                       {t}
@@ -401,27 +461,30 @@ export default function HomePage({ products, categories, favorites, toggleFavori
 
               {/* Celulares con demos reales */}
               <div className="relative h-[540px] sm:h-[640px] w-full max-w-[540px] mx-auto">
-                <motion.div style={{ y: backY }} className="absolute -right-8 sm:right-0 top-20 w-[185px] sm:w-[240px]">
-                  <div className="rotate-[9deg]">
-                    <Phone src="/img-demos/demo-barberia.webp" alt="Demo de agenda de citas para barbería" />
+                <motion.div style={{ y: backY }} className="absolute left-[2%] right-[2%] top-3 sm:top-0">
+                  <div className="rotate-[2deg] rounded-xl overflow-hidden border-[5px] border-[#0B1B2E] ring-1 ring-white/30 shadow-2xl">
+                    <img src="/img-demos/web-gym-desktop.webp" alt="Página web de gimnasio en computadora" className="w-full h-auto" />
                   </div>
                 </motion.div>
-                <motion.div style={{ y: frontY }} className="absolute left-4 sm:left-14 top-4 w-[228px] sm:w-[286px]">
+                <motion.div style={{ y: backY }} className="absolute right-0 top-[165px] sm:top-[190px] w-[165px] sm:w-[222px]">
+                  <div className="rotate-[7deg]">
+                    <Phone src="/img-demos/video-3d.webp" alt="Video con personaje animado 3D" />
+                  </div>
+                </motion.div>
+                <motion.div style={{ y: frontY }} className="absolute left-3 sm:left-10 top-[130px] sm:top-[125px] w-[188px] sm:w-[246px]">
                   <div className="-rotate-[6deg]">
                     <Phone alt="Demo de menú digital de taquería">
                       <img src="/img-demos/demo-taqueria-full.webp" alt="Menú digital de taquería desplazándose" className="phone-autoscroll w-full h-auto" />
                     </Phone>
                   </div>
                 </motion.div>
-
-                <img src="/img-demos/platillo-costra.webp" alt="Costra de suadero" className="flota absolute left-0 bottom-2 w-28 sm:w-40 aspect-square rounded-full object-cover border-4 border-white shadow-2xl" />
-                <img src="/img-demos/platillo-costillas.webp" alt="Orden de costillas" className="flota flota-b absolute right-0 sm:right-10 bottom-0 w-24 sm:w-36 aspect-square rounded-full object-cover border-4 border-white shadow-2xl" />
+                <img src="/img-demos/dtf-mariposa.webp" alt="Diseño de mariposa para impresión DTF" className="flota absolute left-[36%] sm:left-[40%] -bottom-2 sm:bottom-0 w-36 sm:w-48 drop-shadow-[0_14px_18px_rgba(0,0,0,0.6)]" />
 
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.4, ease: EASE, delay: 0.9 }}
-                  className="absolute -left-2 sm:-left-4 top-[310px] sm:top-[350px] rounded-[20px] rounded-bl-[4px] bg-[#25D366] text-[#032510] px-4 py-3 shadow-2xl"
+                  className="absolute -left-2 sm:-left-4 top-[350px] sm:top-[390px] rounded-[20px] rounded-bl-[4px] bg-[#25D366] text-[#032510] px-4 py-3 shadow-2xl"
                 >
                   <p className="font-headline font-extrabold text-base sm:text-lg leading-tight">¡Nuevo pedido!</p>
                   <p className="text-sm font-medium">2 pastor + 1 horchata · $88</p>
@@ -430,7 +493,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.4, ease: EASE, delay: 1.3 }}
-                  className="absolute right-0 top-6 rounded-[20px] rounded-br-[4px] bg-[#FFB02E] text-[#241300] px-4 py-3 shadow-2xl"
+                  className="absolute right-0 top-[118px] sm:top-[130px] rounded-[20px] rounded-br-[4px] bg-[#FFB02E] text-[#241300] px-4 py-3 shadow-2xl"
                 >
                   <p className="font-headline font-extrabold text-base sm:text-lg leading-tight">Cita agendada</p>
                   <p className="text-sm font-medium">Mañana 17:30</p>
@@ -458,44 +521,48 @@ export default function HomePage({ products, categories, favorites, toggleFavori
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               <Reveal className="col-span-2 lg:row-span-2">
-                <article id="menus" className="scroll-mt-24 h-full max-h-[800px] flex flex-col rounded-[28px] text-white overflow-hidden p-7 pb-0 sm:p-10 sm:pb-0" style={{ background: COLOR.menus }}>
-                  <h3 className="font-headline font-extrabold text-4xl sm:text-5xl leading-[1] tracking-[-0.03em]">Menú digital con pedidos a WhatsApp</h3>
-                  <p className="mt-4 text-[17px] leading-relaxed max-w-md">
-                    Tu cliente escanea el QR, elige salsas y extras, y el pedido te llega ordenado. Sin pagar el 30% a las apps de reparto.
+                <article id="webs" className="scroll-mt-24 h-full flex flex-col rounded-[28px] text-white overflow-hidden p-7 pb-0 sm:p-10 sm:pb-0" style={{ background: COLOR.webs }}>
+                  <h3 className="font-headline font-extrabold text-4xl sm:text-6xl leading-[1] tracking-[-0.03em]">Páginas web que trabajan por ti</h3>
+                  <p className="mt-4 text-[17px] sm:text-lg leading-relaxed max-w-md">
+                    Que te encuentren en Google, vean lo que haces y te escriban. Con hospedaje, dominio y correos el primer año.
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-                    <p className="font-headline font-extrabold text-3xl">$1,650 <span className="text-base font-semibold">un solo pago</span></p>
-                    <a href="/menu-digital/" className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#8F1233] px-5 py-2.5 text-[15px] font-bold hover:bg-[#FFE9DF] transition-colors">
-                      Ver detalles <ArrowUpRight size={16} />
+                    <p className="font-headline font-extrabold text-3xl"><span className="text-base font-semibold">Desde</span> $1,450</p>
+                    <a href="/paginas-web/" className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#023A9C] px-5 py-2.5 text-[15px] font-bold hover:bg-[#DCE8FF] transition-colors">
+                      Ver páginas web <ArrowUpRight size={16} />
                     </a>
                   </div>
-                  <div className="relative flex-1 min-h-[330px] sm:min-h-[400px] mt-8">
-                    <div className="absolute left-[2%] top-0 w-[46%] max-w-[230px] -rotate-[5deg]">
-                      <Phone src="/img-demos/demo-antojitos.webp" alt="Demo de menú de antojitos" />
+                  <div className="relative flex-1 min-h-[230px] sm:min-h-[400px] mt-9 -mx-7 sm:-mx-10">
+                    <div className="absolute left-[7%] top-0 w-[88%] -rotate-[3deg] rounded-xl overflow-hidden border-[6px] border-[#0B1B2E] ring-1 ring-white/30 shadow-2xl">
+                      <img src="/img-demos/web-gym-desktop.webp" alt="Página web de gimnasio" loading="lazy" className="w-full" />
                     </div>
-                    <div className="absolute right-[2%] top-9 w-[46%] max-w-[230px] rotate-[6deg]">
-                      <Phone src="/img-demos/demo-menu.webp" alt="Demo de menú de hamburguesas" />
+                    <div className="absolute right-[6%] top-16 sm:top-24 w-[27%] rotate-[5deg]">
+                      <Phone src="/img-demos/demo-gym.webp" alt="La misma página en celular" />
                     </div>
                   </div>
                 </article>
               </Reveal>
 
               {[
+                { id: 'menus', title: 'Menú digital', text: 'El pedido llega ordenado a tu WhatsApp.', price: '$1,650 un solo pago', img: '/img-demos/demo-taqueria.webp', href: '/menu-digital/' },
+                { id: 'apps-negocio', color: 'aplicaciones', title: 'Apps para tu negocio', text: 'Se abren con un link, sin tiendas de apps.', price: 'Desde $1,450', img: '/img-demos/demo-gym-rutinas.webp', href: '/aplicaciones-para-negocios/' },
                 { id: 'apps', title: 'Agenda de citas', text: 'Tu cliente elige servicio, día y hora.', price: 'Desde $1,450', img: '/img-demos/demo-barberia.webp', href: '/agenda-de-citas/' },
-                { id: 'webs', title: 'Páginas web', text: 'Listas para que te encuentren en Google.', price: 'Desde $1,450', img: '/img-demos/web-gym-desktop.webp', href: '/paginas-web/', wide: true },
+                { id: 'video-negocio', color: 'videos', title: 'Videos para tu negocio', text: 'Para Reels, TikTok y anuncios.', price: 'Cotización', img: '/img-demos/video-3d.webp', href: '/videos-para-negocios/' },
+                { id: 'dtf-textil', color: 'textil', title: 'Impresión DTF textil', text: 'Para playeras, gorras y bolsas.', price: '$180 el pliego', img: '/img-demos/dtf-textil.webp', href: '#taller', suelto: true },
+                { id: 'dtf-uv', color: 'impresion', title: 'Impresión DTF UV', text: 'Para termos, vasos y vidrio.', price: '$445 el pliego', img: '/img-demos/dtf-uv.webp', href: '#taller', suelto: true },
                 { id: 'tarjetas', title: 'Tarjetas digitales', text: 'Servicios, mapa y contacto en un link.', price: 'Desde $450', img: '/img-demos/tarjeta-veterinaria.webp', href: '/tarjetas-digitales/' },
                 { id: 'invitaciones', title: 'Invitaciones y video 3D', text: 'Para mandar por WhatsApp.', price: 'Desde $99', img: '/img-demos/videoinvitaciones.webp', href: '#/videoinvitaciones' },
               ].map((s, i) => (
                 <Reveal key={s.id} delay={0.05 * i}>
-                  <a href={s.href} id={s.id} className="group relative scroll-mt-24 flex flex-col h-full min-h-[310px] sm:min-h-[390px] rounded-[24px] sm:rounded-[28px] text-white overflow-hidden" style={{ background: COLOR[s.id] }}>
+                  <a href={s.href} id={s.id} onClick={s.href === '#taller' ? (e) => { e.preventDefault(); scrollToSection('taller'); } : undefined} className="group relative scroll-mt-24 flex flex-col h-full min-h-[310px] sm:min-h-[390px] rounded-[24px] sm:rounded-[28px] text-white overflow-hidden" style={{ background: COLOR[s.color ?? s.id] }}>
                     <div className="p-4 sm:p-6 pb-0">
                       <h3 className="font-headline font-extrabold text-[1.35rem] sm:text-[1.7rem] leading-[1.05] tracking-[-0.02em]">{s.title}</h3>
                       <p className="mt-2 text-sm sm:text-[15px] leading-snug">{s.text}</p>
                       <p className="mt-2 font-headline font-extrabold text-base sm:text-lg">{s.price}</p>
                     </div>
                     <div className="relative flex-1 min-h-[150px] mt-5 overflow-hidden">
-                      {s.wide ? (
-                        <img src={s.img} alt={s.title} loading="lazy" className="absolute left-[10%] top-3 w-[130%] max-w-none -rotate-[4deg] rounded-xl border-4 border-[#0B1B2E] shadow-2xl transition-transform duration-300 ease-out group-hover:-translate-y-2" />
+                      {s.suelto ? (
+                        <img src={s.img} alt={`Diseños para ${s.title}`} loading="lazy" className="absolute left-1/2 top-2 w-[88%] max-w-[270px] -translate-x-1/2 -rotate-[4deg] rounded-xl bg-white p-2.5 shadow-2xl transition-transform duration-300 ease-out group-hover:-translate-y-2" />
                       ) : (
                         <div className="absolute left-1/2 top-3 w-[66%] max-w-[190px] -translate-x-1/2 -rotate-[5deg] transition-transform duration-300 ease-out group-hover:-translate-y-2">
                           <Phone src={s.img} alt={s.title} />
@@ -508,21 +575,100 @@ export default function HomePage({ products, categories, favorites, toggleFavori
 
               <Reveal className="col-span-2 lg:col-span-4">
                 <a
-                  href={whatsappLink('Hola René, necesito algo a la medida para mi negocio')}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => trackMetaEvent('Contact')}
+                  href="/punto-de-venta/"
                   className="group rounded-[28px] bg-[#FFB02E] text-[#241300] p-7 sm:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
                 >
                   <div>
-                    <h3 className="font-headline font-extrabold text-3xl sm:text-4xl leading-tight tracking-[-0.02em]">¿Necesitas algo distinto?</h3>
-                    <p className="mt-2 text-[17px]">Punto de venta, catálogo con panel, varias sucursales o una app a tu medida.</p>
+                    <h3 className="font-headline font-extrabold text-3xl sm:text-4xl leading-tight tracking-[-0.02em]">Punto de venta y sistemas a tu medida</h3>
+                    <p className="mt-2 text-[17px]">Cobra, imprime tickets y controla tus productos. También catálogos con panel y varias sucursales.</p>
                   </div>
                   <span className="shrink-0 inline-flex items-center gap-2 font-bold text-lg">
-                    Pide tu cotización <ArrowRight size={20} className="transition-transform duration-200 group-hover:translate-x-1" />
+                    Ver cómo funciona <ArrowRight size={20} className="transition-transform duration-200 group-hover:translate-x-1" />
                   </span>
                 </a>
               </Reveal>
+            </div>
+          </section>
+
+          {/* ── Aplicaciones ──────────────────────────────────────── */}
+          <section id="aplicaciones" className="scroll-mt-16 text-white overflow-hidden" style={{ background: 'radial-gradient(700px 520px at 90% 15%, #00A3C7, transparent 70%), linear-gradient(140deg, #1E1B7A, #2B1070)' }}>
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
+              <Reveal>
+                <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1]">También hacemos aplicaciones</h2>
+                <p className="mt-5 text-lg sm:text-xl leading-relaxed max-w-xl">
+                  Tus clientes la abren con un QR o un link y la guardan en su pantalla, sin descargar nada de una tienda. Toca una y pruébala:
+                </p>
+                <ul className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-3 max-w-xl">
+                  {[
+                    ['Restaurantes', 'Pedidos a WhatsApp', '#/demo-taqueria'],
+                    ['Barberías', 'Agenda de citas', '#/demo-barberia'],
+                    ['Consultorios', 'Citas y servicios', '#/consultorio-dental'],
+                    ['Gimnasios', 'Rutinas para socios', '#/demo-gym-rutinas'],
+                    ['Lavanderías', 'Recolección y órdenes', '#/lavanderia'],
+                    ['Tiendas', 'Catálogo de productos', '#/etiquetas-escolares'],
+                  ].map(([t, d, href]) => (
+                    <li key={t}>
+                      <a href={href} className="group flex h-full items-center justify-between gap-2 rounded-2xl bg-white/15 hover:bg-white/25 px-4 py-3.5 transition-colors duration-200">
+                        <span>
+                          <span className="block font-headline font-extrabold text-[17px] sm:text-xl leading-tight">{t}</span>
+                          <span className="block mt-0.5 text-sm sm:text-[15px] leading-snug">{d}</span>
+                        </span>
+                        <ArrowUpRight size={18} className="shrink-0 text-[#FFB02E]" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                  <a
+                    href={whatsappLink('Hola René, quiero cotizar una aplicación para mi negocio')}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => trackMetaEvent('Contact')}
+                    className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full font-bold text-base bg-[#25D366] hover:bg-[#4BE584] text-[#032510] transition-colors duration-200"
+                  >
+                    <MessageCircle size={18} /> Cotizar mi aplicación
+                  </a>
+                  <p className="font-headline font-extrabold text-xl">Desde $1,450 <span className="block text-sm font-medium font-body">¿Otra idea? La cotizamos a tu medida.</span></p>
+                </div>
+              </Reveal>
+              <div className="relative h-[430px] sm:h-[600px] w-full max-w-[520px] mx-auto">
+                <div className="absolute left-0 top-16 sm:top-24 w-[40%] -rotate-[9deg]"><Phone src="/img-demos/lavanderia.webp" alt="App para lavandería" /></div>
+                <div className="absolute right-0 top-16 sm:top-24 w-[40%] rotate-[9deg]"><Phone src="/img-demos/demo-gym-rutinas.webp" alt="App de rutinas para gimnasio" /></div>
+                <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[46%]"><Phone src="/img-demos/demo-barberia.webp" alt="App de citas para barbería" /></div>
+              </div>
+            </div>
+          </section>
+
+          {/* ── Videos para negocios ──────────────────────────────── */}
+          <section id="videos" className="scroll-mt-16 text-white overflow-hidden" style={{ background: 'radial-gradient(650px 500px at 15% 20%, #FF7A00, transparent 70%), linear-gradient(140deg, #A8320A, #6B1238)' }}>
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+              <Reveal className="lg:order-2">
+                <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1]">Videos que explican lo que vendes</h2>
+                <p className="mt-5 text-lg sm:text-xl leading-relaxed max-w-lg">
+                  Un personaje con tu logo, tu producto en pantalla o tu servicio paso a paso. Verticales y listos para Reels, TikTok y anuncios.
+                </p>
+                <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                  <a
+                    href={whatsappLink('Hola René, quiero cotizar un video para mi negocio')}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => trackMetaEvent('Contact')}
+                    className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full font-bold text-base bg-[#25D366] hover:bg-[#4BE584] text-[#032510] transition-colors duration-200"
+                  >
+                    <MessageCircle size={18} /> Cotizar mi video
+                  </a>
+                  <a href="#/demo-video" className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full font-bold text-base bg-white text-[#7C1D3F] hover:bg-[#FFE9DF] transition-colors duration-200">
+                    Ver el ejemplo con voz <ArrowRight size={18} />
+                  </a>
+                </div>
+              </Reveal>
+              <div className="relative h-[470px] sm:h-[600px] w-full max-w-[480px] mx-auto">
+                <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[215px] sm:w-[275px] -rotate-[3deg]">
+                  <Phone alt="Video con personaje animado 3D"><VideoEnVista src="/media/video-3d-portada.mp4" poster="/img-demos/video-3d.webp" /></Phone>
+                </div>
+                <img src="/img-demos/platillo-costra.webp" alt="" loading="lazy" className="flota absolute left-0 bottom-6 w-28 sm:w-36 aspect-square rounded-full object-cover border-4 border-white shadow-2xl" />
+                <img src="/img-demos/platillo-costillas.webp" alt="" loading="lazy" className="flota flota-b absolute right-0 top-14 w-24 sm:w-32 aspect-square rounded-full object-cover border-4 border-white shadow-2xl" />
+              </div>
             </div>
           </section>
 
@@ -571,13 +717,13 @@ export default function HomePage({ products, categories, favorites, toggleFavori
           <section className="bg-[#FFB02E] text-[#241300] overflow-hidden">
             <div className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24">
               <Reveal>
-                <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1]">Tu menú listo en menos de 3 días</h2>
+                <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1]">De tu idea a tu negocio en 3 pasos</h2>
               </Reveal>
               <ol className="mt-10 sm:mt-14 grid md:grid-cols-3 gap-12 md:gap-8">
                 {[
-                  ['Nos mandas tu información', 'Por WhatsApp: tu menú o lista de servicios, tu logo y tu número. Nada más.'],
-                  ['Te mostramos tu demo', 'Lo ves funcionando en tu celular, con tus productos y tus precios.'],
-                  ['Te gusta y lo publicamos', 'Das el 50% de anticipo, hacemos los ajustes y te entregamos tu link y tu QR.'],
+                  ['Nos mandas tu información', 'Por WhatsApp: lo que vendes, tu logo y tu número. Nada más.'],
+                  ['Te mostramos tu demo', 'En páginas, menús y apps lo ves funcionando antes de pagar.'],
+                  ['Te gusta y lo publicamos', 'Das el 50% de anticipo, hacemos los ajustes y te lo entregamos listo.'],
                 ].map(([t, d], i) => (
                   <li key={t}>
                     <Reveal delay={i * 0.08}>
@@ -655,7 +801,7 @@ export default function HomePage({ products, categories, favorites, toggleFavori
                         style={p.featured ? { background: COLOR[tab.id] } : undefined}
                       >
                         {p.featured && (
-                          <span className="self-start mb-3 rounded-full bg-[#FFB02E] text-[#241300] px-3 py-1 text-sm font-bold">El más pedido</span>
+                          <span className="self-start mb-3 rounded-full bg-[#FFB02E] text-[#241300] px-3 py-1 text-sm font-bold">{p.tag ?? 'El más pedido'}</span>
                         )}
                         <h3 className="font-headline font-bold text-lg">{p.name}</h3>
                         <p className="mt-3 font-headline font-extrabold text-5xl tracking-[-0.03em]">
@@ -689,6 +835,30 @@ export default function HomePage({ products, categories, favorites, toggleFavori
           {/* ── Taller ────────────────────────────────────────────── */}
           <section id="taller" className="scroll-mt-20 text-white overflow-hidden" style={{ background: 'radial-gradient(700px 500px at 95% 5%, #00A3C7, transparent 70%), linear-gradient(160deg, #0059E8, #023A9C)' }}>
             <div className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24">
+            <Reveal className="mb-9 sm:mb-12">
+              <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1]">Impresión DTF textil y DTF UV</h2>
+              <p className="mt-4 text-lg sm:text-xl max-w-2xl leading-relaxed">Para tu negocio o para vender tus propios productos. Pliegos de 58 × 100 cm con todos los diseños que quepan. El envío se cobra aparte.</p>
+            </Reveal>
+            <div className="grid md:grid-cols-2 gap-4 sm:gap-5 mb-14 sm:mb-20">
+              {[
+                { t: 'DTF textil', p: '$180', d: 'Playeras, sudaderas, gorras y bolsas. Se fija con plancha de calor.', img: '/img-demos/dtf-textil.webp', c: COLOR.textil, m: 'Hola René, quiero cotizar impresión DTF textil' },
+                { t: 'DTF UV', p: '$445', d: 'Termos, vasos, vidrio y acrílico. Se pega a mano, sin calor.', img: '/img-demos/dtf-uv.webp', c: COLOR.invitaciones, m: 'Hola René, quiero cotizar impresión DTF UV' },
+              ].map((x) => (
+                <Reveal key={x.t}>
+                  <div className="h-full rounded-[28px] overflow-hidden p-6 sm:p-9 flex flex-col" style={{ background: x.c }}>
+                    <img src={x.img} alt={`Diseños de muestra para ${x.t}`} loading="lazy" className="h-60 sm:h-80 w-full object-contain rounded-2xl bg-white p-4 sm:p-6" />
+                    <div className="mt-7 flex items-end justify-between gap-4">
+                      <h3 className="font-headline font-extrabold text-3xl sm:text-4xl tracking-[-0.03em]">{x.t}</h3>
+                      <p className="font-headline font-extrabold text-3xl sm:text-4xl tracking-[-0.03em] text-right leading-none">{x.p}<span className="block mt-1.5 text-sm font-semibold tracking-normal">por pliego</span></p>
+                    </div>
+                    <p className="mt-2 mb-6 text-[17px] leading-relaxed">{x.d}</p>
+                    <a href={whatsappLink(x.m)} target="_blank" rel="noreferrer" onClick={() => trackMetaEvent('Contact')} className="mt-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-bold text-base bg-secondary hover:bg-[#FFA333] text-[#1B0D00] transition-colors duration-200">
+                      Pedir {x.t} <ArrowRight size={17} />
+                    </a>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
             <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
               <Reveal>
                 <div className="rounded-[28px] overflow-hidden aspect-[4/3] border-[6px] border-white -rotate-2 shadow-2xl">
@@ -697,10 +867,10 @@ export default function HomePage({ products, categories, favorites, toggleFavori
               </Reveal>
               <Reveal delay={0.08}>
                 <h2 className="font-headline font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.035em] leading-[1]">
-                  También lo imprimimos
+                  Y tus productos con tu logo
                 </h2>
                 <p className="mt-5 text-lg text-white leading-relaxed">
-                  Tenemos taller propio de sublimación, DTF y vinil. Tu QR no llega en un archivo: llega pegado en la mesa.
+                  Playeras para tu equipo, stickers QR para tus mesas y displays para tu barra, ya terminados.
                 </p>
                 <ul className="mt-7 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[16px] font-medium">
                   {['Stickers QR para mesa, contra agua y grasa', 'Displays de acrílico para barra', 'Playeras y mandiles con tu logo', 'Etiquetas escolares'].map((t) => (

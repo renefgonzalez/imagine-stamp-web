@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XV años de Valentina · Muestra de invitación web | Imagine &amp; Stamp</title>
+<meta name="description" content="Muestra de invitación web para XV años: cuenta regresiva, fotos, música, mapa, mesa de regalos y confirmación por WhatsApp." />
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="https://imagineandstamp.site/demo-xv/" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="es_MX" />
+<meta property="og:url" content="https://imagineandstamp.site/demo-xv/" />
+<meta property="og:title" content="Mis XV años · Valentina" />
+<meta property="og:description" content="Toca para abrir tu invitación. Muestra de Imagine &amp; Stamp." />
+<meta property="og:image" content="https://imagineandstamp.site/demo-xv/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#3A0A16" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Marcellus&family=Figtree:wght@400;500;700&display=swap" />
+<style>
+:root{--vino:#3A0A16;--rosa:#A3152F;--verde:#0E2A20;--papel:#FFF3EE;--oro:#F0C987;--tinta:#3B1219}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 18px/1.6 Figtree,system-ui,sans-serif;color:var(--tinta);background:var(--papel);-webkit-font-smoothing:antialiased}
+body.cerrada{overflow:hidden;height:100vh}
+img{display:block;max-width:100%}
+a,button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.letra{font-family:'Pinyon Script',cursive;font-weight:400;line-height:1}
+h2{font:400 clamp(2.1rem,6.5vw,3.4rem)/1.1 Marcellus,serif;text-wrap:balance}
+.caja{max-width:1080px;margin:0 auto;padding:clamp(64px,10vw,112px) 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:13px 30px;border-radius:99px;border:0;background:var(--rosa);color:#fff;font-weight:700;text-decoration:none;cursor:pointer;transition:background .2s}
+.btn:hover{background:#7F0E23}
+.btn.oro{background:var(--oro);color:var(--vino)}.btn.oro:hover{background:#FFDFA8}
+
+/* Sobre */
+#sobre{position:fixed;inset:0;z-index:20;border:0;padding:0;width:100%;cursor:pointer;background:var(--vino);overflow:hidden;color:var(--oro);transition:visibility 0s 1.5s}
+#sobre .cuerpo{position:absolute;inset:0;background:linear-gradient(#5C1022,#3A0A16);transition:transform 1s .45s cubic-bezier(.7,0,.2,1)}
+#sobre .solapa{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(#8E1830,#6A1226);clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#sobre .sombra{position:absolute;left:0;right:0;top:0;height:58.6%;background:#2A060F;clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#sobre .sello{position:absolute;left:50%;top:58%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:47% 53% 50% 50%/52% 48% 52% 48%;background:radial-gradient(circle at 35% 28%,#FFE3B0,#E0AE5E 55%,#B57F31);color:var(--vino);display:grid;place-items:center;font-family:Marcellus,serif;font-size:46px;box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 0 0 9px rgba(122,76,20,.28);transition:transform .5s,opacity .4s}
+#sobre .para{position:absolute;left:0;right:0;top:15%;text-align:center;font-size:clamp(3.6rem,15vw,6.5rem);color:#FFE9C9}
+#sobre .toca{position:absolute;left:0;right:0;top:calc(58% + 96px);text-align:center;font-size:20px;color:#FFE9C9}
+#sobre .para,#sobre .toca{transition:opacity .3s}
+#sobre.abre{visibility:hidden;pointer-events:none}
+#sobre.abre .sello{transform:scale(1.35);opacity:0}
+#sobre.abre .para,#sobre.abre .toca{opacity:0}
+#sobre.abre .solapa,#sobre.abre .sombra{transform:translateY(-105%)}
+#sobre.abre .cuerpo{transform:translateY(105%)}
+
+/* Portada */
+.portada{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;color:#fff;background:var(--verde) url(rosas.webp) center/cover;padding:90px 20px 70px}
+.portada:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(20,3,8,.82),rgba(20,3,8,.38) 75%)}
+.portada>div{position:relative}
+.portada p{font:400 clamp(1.25rem,4.6vw,1.7rem)/1.4 Marcellus,serif}
+.portada h1{font-size:clamp(5.4rem,25vw,13rem);color:#FFE3B0;margin:.08em 0 .16em;padding:0 .1em}
+.cuenta{display:flex;justify-content:center;gap:clamp(12px,4vw,34px);margin-top:38px}
+.cuenta div{min-width:62px}
+.cuenta b{display:block;font:400 clamp(2.3rem,10vw,4rem)/1 Marcellus,serif;font-variant-numeric:tabular-nums}
+.cuenta span{font-size:16px}
+
+.frase{background:var(--rosa);color:#fff;text-align:center}
+.frase p.g{font:400 clamp(1.5rem,5vw,2.4rem)/1.4 Marcellus,serif;max-width:21em;margin:0 auto;text-wrap:balance}
+.familia{display:grid;gap:26px;margin-top:46px}
+.familia b{display:block;font:400 1.35rem/1.35 Marcellus,serif}
+.lugares{display:grid;gap:44px}
+.lugar h3{font:400 1.9rem/1.2 Marcellus,serif;color:var(--rosa)}
+.lugar .hora{font:400 clamp(3.2rem,13vw,4.6rem)/1.05 Marcellus,serif}
+.lugar .btn{margin-top:20px}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;background:var(--verde)}
+.fotos img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/5;border-radius:6px}
+.programa{background:var(--verde);color:#F7EBDD}
+.programa ol{list-style:none;padding:0;margin-top:34px;display:grid;gap:0}
+.programa li{display:flex;gap:24px;align-items:baseline;padding:17px 0;border-top:1px solid rgba(240,201,135,.35);font-size:1.2rem}
+.programa li b{font:400 1.7rem/1 Marcellus,serif;color:var(--oro);min-width:4.4em;font-variant-numeric:tabular-nums}
+.dos{display:grid;gap:56px}
+.colores{display:flex;gap:12px;margin:20px 0 12px}
+.colores i{width:52px;height:52px;border-radius:50%}
+.dos p{margin-top:12px;max-width:34em}
+.dos .btn{margin-top:22px}
+#sobres{display:none}#sobres.ver{display:block;font-weight:700}
+.confirma{background:linear-gradient(rgba(58,10,22,.86),rgba(58,10,22,.94)),url(ramo.webp) center/cover;color:#fff}
+form{display:grid;gap:18px;max-width:520px;margin-top:30px}
+label[hidden]{display:none!important}
+label{display:grid;gap:7px;font-weight:500}
+input,select{font:inherit;min-height:56px;padding:12px 16px;border-radius:12px;border:2px solid #E9C9C0;background:#fff;color:var(--tinta);width:100%}
+.mio{background:var(--oro);color:var(--vino);text-align:center}
+.mio p{max-width:32em;margin:16px auto 26px}
+.mio .btn{background:var(--vino);color:#fff}
+.mio .btn:hover{background:#5C1022}
+.mio a.otra{display:block;margin-top:20px;font-weight:700}
+#musica{position:fixed;right:16px;bottom:16px;z-index:10;min-height:50px;padding:10px 20px;border-radius:99px;border:0;background:#FFE3B0;color:var(--vino);font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+@media(min-width:760px){
+ .familia{grid-template-columns:repeat(2,1fr)}
+ .lugares,.dos{grid-template-columns:1fr 1fr;gap:72px}
+ .fotos{grid-template-columns:repeat(4,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="cerrada">
+<button id="sobre" type="button" aria-label="Abrir la invitación de Valentina">
+  <span class="cuerpo"></span><span class="sombra"></span><span class="solapa"></span>
+  <span class="para letra">Para ti</span>
+  <span class="sello">XV</span>
+  <span class="toca">Toca el sello para abrir</span>
+</button>
+
+<main>
+<header class="portada"><div>
+  <p>Mis XV años</p>
+  <h1 class="letra">Valentina</h1>
+  <p>Sábado 20 de noviembre de 2027</p>
+  <div class="cuenta" aria-label="Cuenta regresiva">
+    <div><b id="d">0</b><span>días</span></div><div><b id="h">0</b><span>horas</span></div><div><b id="m">0</b><span>min</span></div><div><b id="s">0</b><span>seg</span></div>
+  </div>
+</div></header>
+
+<section class="frase"><div class="caja">
+  <p class="g">Hay momentos que se guardan para siempre, y quiero que tú estés en este.</p>
+  <div class="familia">
+    <div>Mis papás<b>Laura Méndez y Jorge Robles</b></div>
+    <div>Mis padrinos<b>Patricia Méndez y Raúl Ortega</b></div>
+  </div>
+</div></section>
+
+<section><div class="caja lugares">
+  <div class="lugar"><h3>Misa</h3><p class="hora">5:00 pm</p><p>Parroquia del centro de Coyoacán<br />Ciudad de México</p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Jard%C3%ADn+Hidalgo+Coyoac%C3%A1n+CDMX">Cómo llegar a la misa</a></div>
+  <div class="lugar"><h3>Fiesta</h3><p class="hora">7:30 pm</p><p>Jardín Las Rosas<br />Coyoacán, Ciudad de México</p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Jard%C3%ADn+Centenario+Coyoac%C3%A1n+CDMX">Cómo llegar a la fiesta</a></div>
+</div></section>
+
+<div class="fotos">
+  <img src="vestido.webp" alt="Vestido largo de encaje" loading="lazy" width="760" height="929" />
+  <img src="rosa.webp" alt="Rosa en un florero" loading="lazy" width="760" height="929" />
+  <img src="mesa.webp" alt="Mesa del banquete con flores" loading="lazy" width="760" height="929" />
+  <img src="ramo.webp" alt="Ramo de flores" loading="lazy" width="760" height="929" />
+</div>
+
+<section class="programa"><div class="caja">
+  <h2>Así será la noche</h2>
+  <ol><li><b>7:30</b>Recepción</li><li><b>8:15</b>Vals con mi papá</li><li><b>9:00</b>Cena</li><li><b>10:00</b>Brindis y pastel</li><li><b>10:30</b>¡A bailar!</li></ol>
+</div></section>
+
+<section><div class="caja dos">
+  <div><h2>Qué ponerte</h2><p>Vestimenta formal, en estos tonos:</p><div class="colores" aria-hidden="true"><i style="background:#0E2A20"></i><i style="background:#1F2A4D"></i><i style="background:#8C6A3F"></i><i style="background:#1B1B1F"></i></div><p>El rojo lo guardo para mi vestido.</p></div>
+  <div><h2>Mesa de regalos</h2><p>Tu presencia es lo más importante. Si quieres darme algo, habrá lluvia de sobres.</p><button class="btn" id="verSobres" type="button">Ver los detalles</button><p id="sobres" role="status">Encontrarás el buzón de sobres junto a la mesa principal.</p></div>
+</div></section>
+
+<section class="confirma" id="confirmar"><div class="caja">
+  <h2>¿Me acompañas?</h2>
+  <form id="f">
+    <label>Tu nombre<input name="n" autocomplete="name" required maxlength="60" /></label>
+    <label>¿Vienes?<select name="v"><option>Sí, ahí estaré</option><option>No podré ir</option></select></label>
+    <label id="cuantos">¿Cuántos serán?<select name="c"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+    <button class="btn oro">Confirmar por WhatsApp</button>
+  </form>
+</div></section>
+
+<section class="mio"><div class="caja">
+  <h2>Esta es una muestra. La tuya cuesta $599</h2>
+  <p>Con tus fotos, tus colores y tu propio link para mandar por WhatsApp. Para XV años, bodas y bautizos.</p>
+  <a class="btn" target="_blank" rel="noopener" href="https://wa.me/5215650469993?text=Hola%20Ren%C3%A9%2C%20vi%20la%20muestra%20de%20XV%20a%C3%B1os%20y%20quiero%20mi%20invitaci%C3%B3n%20web%20de%20%24599">Quiero mi invitación web</a>
+  <a class="otra" href="/invitaciones-digitales/">Ver todas las invitaciones</a>
+</div></section>
+</main>
+<button id="musica" type="button" hidden>Pausar música</button>
+<script>
+const $=i=>document.getElementById(i);
+const fin=new Date('2027-11-20T17:00:00-06:00').getTime();
+function tic(){let t=Math.max(0,Math.floor((fin-Date.now())/1000));$('d').textContent=Math.floor(t/86400);$('h').textContent=Math.floor(t%86400/3600);$('m').textContent=Math.floor(t%3600/60);$('s').textContent=t%60}
+tic();setInterval(tic,1000);
+/* Vals original de cajita musical, tocado por el navegador: no descarga ningún archivo */
+let ac,reloj,paso=0,sig=0;
+const mel=[76,0,79,84,0,83,81,0,79,76,0,0,74,0,77,81,0,79,77,0,76,74,0,0,72,0,76,79,0,77,76,0,74,71,0,0,74,0,72,71,0,74,72,0,0,72,0,0],baj=[48,43,45,45,50,50,43,43,48,48,41,43,43,43,48,48];
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function nota(n,t,v,l){[1,3].forEach((k,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz(n)*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/(1+i*6),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+l)})}
+function toca(){while(sig<ac.currentTime+.6){const k=paso%48,b=baj[Math.floor(k/3)];if(mel[k])nota(mel[k],sig,.13,1.5);nota(k%3?b+12+(k%3==1?4:7):b,sig,.05,.9);sig+=.4;paso++}}
+function suena(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();ac.resume();sig=ac.currentTime+.1;clearInterval(reloj);reloj=setInterval(toca,150);$('musica').textContent='Pausar música';$('musica').hidden=false}
+function calla(){clearInterval(reloj);reloj=0;if(ac)ac.suspend();$('musica').textContent='Poner música'}
+$('sobre').onclick=()=>{$('sobre').classList.add('abre');document.body.classList.remove('cerrada');suena()};
+$('musica').onclick=()=>reloj?calla():suena();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&reloj)calla()});
+$('verSobres').onclick=()=>$('sobres').classList.add('ver');
+const f=$('f');f.v.onchange=()=>$('cuantos').hidden=f.v.selectedIndex===1;
+$('f').onsubmit=e=>{e.preventDefault();const si=f.v.selectedIndex===0;const t='MUESTRA · XV de Valentina\n'+(si?'Confirmo mi asistencia':'No podré ir')+'\nNombre: '+f.n.value.trim()+(si?'\nPersonas: '+f.c.value:'');window.open('https://wa.me/5215650469993?text='+encodeURIComponent(t),'_blank','noopener')};
+</script>
+</body>
+</html>

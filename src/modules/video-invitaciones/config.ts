@@ -26,10 +26,25 @@ export const inviteConfig = {
   whatsapp: '5215650469993',
   paquetes: [
     {
-      id: 'interactiva',
-      nombre: 'Interactiva Digital',
+      id: 'imagen',
+      nombre: 'Imagen',
       precio: 99,
       badge: 'Opción Express',
+      color: '#F59E0B',
+      descripcionCorta: 'Imagen vertical con el diseño de tu fiesta, lista para mandar por WhatsApp.',
+      incluye: [
+        'Diseño temático personalizado con foto o personaje',
+        'Nombre, fecha, hora y dirección del evento',
+        'Imagen lista para reenviar y subir a estados',
+        'Lista en menos de 24 horas'
+      ],
+      tiempoEntrega: '24 horas',
+      idealPara: 'Avisar rápido y con el presupuesto más accesible'
+    },
+    {
+      id: 'interactiva',
+      nombre: 'Interactiva en PDF',
+      precio: 120,
       color: '#10B981',
       descripcionCorta: 'Tarjeta digital en PDF para celular con botones que abren Maps y WhatsApp.',
       incluye: [
@@ -41,7 +56,7 @@ export const inviteConfig = {
         'Lista en menos de 24 horas'
       ],
       tiempoEntrega: '24 horas',
-      idealPara: 'Cumpleaños rápidos, practicidad y presupuesto accesible'
+      idealPara: 'Que tus invitados lleguen y confirmen con un toque'
     },
     {
       id: 'video_animado',
@@ -79,6 +94,24 @@ export const inviteConfig = {
       ],
       tiempoEntrega: '24 a 48 horas',
       idealPara: 'Primeros añitos, 3 años, princesas y temáticas mágicas'
+    },
+    {
+      id: 'web',
+      nombre: 'Invitación Web',
+      precio: 599,
+      badge: 'Nueva',
+      color: '#A3152F',
+      descripcionCorta: 'Una página para tu evento, con link propio, cuenta regresiva y música.',
+      incluye: [
+        'Cuenta regresiva para el gran día',
+        'Tus fotos y música de fondo',
+        'Mapa de la misa y la fiesta',
+        'Programa, código de vestimenta y mesa de regalos',
+        'Confirmación de asistencia por WhatsApp',
+        'Link propio para mandar a tus invitados'
+      ],
+      tiempoEntrega: 'según tu evento',
+      idealPara: 'XV años, bodas y bautizos'
     },
     {
       id: 'protagonista_vip',
@@ -160,7 +193,7 @@ export const inviteConfig = {
       id: 'interactiva',
       titulo: 'Tarjeta Interactiva con Botones',
       categoria: 'Interactiva Digital',
-      paquete: 'Interactiva Express ($99)',
+      paquete: 'Interactiva en PDF ($120)',
       tipo: 'imagen',
       url: '/videoinvitaciones/assets/carrusel_1.jpg',
       descripcion: 'Diseño para celular con botones directos para abrir Google Maps y confirmar en WhatsApp.'
@@ -182,7 +215,7 @@ export const inviteConfig = {
     },
     {
       pregunta: '¿Cuánto tiempo tarda la entrega?',
-      respuesta: 'Interactiva ($99): menos de 24 horas. Video Animado ($399) e Historia Cinemática ($499): de 24 a 48 horas. Protagonista 3D + Canción ($699): 48 horas.'
+      respuesta: 'Imagen ($99) e Interactiva en PDF ($120): menos de 24 horas. Video Animado ($399) e Historia Cinemática ($499): de 24 a 48 horas. Protagonista 3D + Canción ($699): 48 horas. Invitación Web ($599): te damos la fecha al pedirla.'
     },
     {
       pregunta: '¿Cómo se realiza el pago?',

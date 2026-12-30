@@ -264,7 +264,7 @@ const SERVICIOS = [
     slug: 'invitaciones-digitales',
     menu: 'Invitaciones digitales',
     title: 'Invitaciones Digitales y Video Invitaciones Personalizadas desde $99 | Imagine & Stamp',
-    description: 'Invitaciones digitales para cumpleaños, XV años, bodas y bautizos: interactivas con confirmación por WhatsApp y ubicación en Maps desde $99 MXN, video animado $399 y video 3D con canción $699.',
+    description: 'Invitaciones digitales para cumpleaños, XV años, bodas y bautizos: en imagen $99, interactivas con confirmación por WhatsApp y mapa $120, video animado $399 y video 3D con canción $699.',
     h1: 'Invitaciones digitales y video invitaciones personalizadas',
     lead: 'Invitaciones que se mandan por WhatsApp y se abren en el celular: con botón para confirmar asistencia, ubicación en Google Maps y, si quieres, un video donde tu hijo es el protagonista.',
     msg: 'Hola René, quiero una invitación digital para mi evento',
@@ -288,8 +288,19 @@ const SERVICIOS = [
     ],
     planes: [
       {
-        nombre: 'Interactiva',
+        nombre: 'Imagen',
         precio: '$99 MXN',
+        subtitulo: 'Entrega en 24 horas',
+        items: [
+          'Diseño temático personalizado',
+          'Con todos los datos del evento',
+          'Lista para mandar por WhatsApp',
+        ],
+        destacado: false,
+      },
+      {
+        nombre: 'Interactiva en PDF',
+        precio: '$120 MXN',
         subtitulo: 'Entrega en 24 horas',
         items: [
           'Diseño temático personalizado en Canva',
@@ -324,11 +335,23 @@ const SERVICIOS = [
         destacado: false,
       },
       {
+        nombre: 'Invitación web',
+        precio: '$599 MXN',
+        subtitulo: 'Tu página con link propio',
+        items: [
+          'Cuenta regresiva, fotos y música',
+          'Mapa, programa y código de vestimenta',
+          'Mesa de regalos',
+          'Confirmación de asistencia por WhatsApp',
+        ],
+        destacado: false,
+      },
+      {
         nombre: 'Protagonista 3D + Canción',
         precio: '$699 MXN',
         subtitulo: 'El más viral y emotivo',
         items: [
-          'Tu hijo(a) como personaje animado 3D estilo Pixar',
+          'Tu hijo(a) como personaje animado en 3D',
           'Canción original personalizada con su nombre',
           'Recuerdo inolvidable para toda la familia',
           'Máxima calidad de animación',
@@ -344,10 +367,11 @@ const SERVICIOS = [
       ]],
     ],
     demos: [
+      ['XV de Valentina: invitación web', '/demo-xv/', '/img-servicios/demo-xv.webp'],
       ['Ver ejemplos de video invitaciones', '/#/videoinvitaciones', '/img-servicios/videoinvitaciones.webp'],
     ],
     faqs: [
-      ['¿Cuánto cuesta una invitación digital?', 'La invitación interactiva cuesta $99 MXN. Los videos van de $399 a $699 MXN según el tipo.'],
+      ['¿Cuánto cuesta una invitación digital?', 'En imagen cuesta $99 MXN y la interactiva en PDF, con mapa y confirmación por WhatsApp, $120 MXN. Los videos van de $399 a $699 MXN según el tipo, y la invitación web cuesta $599 MXN.'],
       ['¿Cómo la recibo?', 'Te la mandamos por WhatsApp como liga o video, lista para reenviar a tus invitados.'],
       ['¿Qué necesito mandar?', 'Nombre, edad o motivo, fecha, hora, dirección del evento y la temática. Para la versión 3D, una foto clara del festejado.'],
       ['¿Cuánto tardan?', 'La invitación interactiva suele quedar el mismo día o al siguiente; los videos tardan un poco más. Te confirmamos al pedirla.'],
@@ -786,7 +810,7 @@ const ESPECIALIDADES = [
     padre: 'invitaciones-digitales',
     menu: 'Invitaciones digitales para XV años',
     title: 'Invitaciones Digitales para XV Años por WhatsApp desde $99 | Imagine & Stamp',
-    description: 'Invitación digital para XV años: fecha, misa y recepción, padrinos, código de vestimenta, ubicación en Google Maps y confirmación de asistencia por WhatsApp. Desde $99 MXN; también en video.',
+    description: 'Invitación digital para XV años: fecha, misa y recepción, padrinos, código de vestimenta, ubicación en Google Maps y confirmación de asistencia por WhatsApp. En imagen $99, interactiva $120 e invitación web $599 MXN.',
     h1: 'Invitaciones digitales para XV años, con confirmación por WhatsApp',
     lead: 'Todo lo de la fiesta en una invitación que se abre en el celular: misa y recepción con su ubicación, padrinos, código de vestimenta y un botón para confirmar asistencia por WhatsApp.',
     msg: 'Hola René, quiero una invitación digital para XV años',
@@ -811,16 +835,19 @@ const ESPECIALIDADES = [
         'Botón para confirmar asistencia por WhatsApp.',
       ]],
       ['Precios', [
-        'Invitación interactiva: $99 MXN.',
+        'Invitación en imagen: $99 MXN.',
+        'Interactiva en PDF, con mapa y confirmación: $120 MXN.',
         'Video animado: $399 MXN.',
         'Historia cinemática: $499 MXN.',
+        'Invitación web con cuenta regresiva, fotos y música: $599 MXN.',
       ]],
     ],
     demos: [
+      ['XV de Valentina: invitación web', '/demo-xv/', '/img-servicios/demo-xv.webp'],
       ['Ver ejemplos de invitaciones', '/#/videoinvitaciones', '/img-servicios/videoinvitaciones.webp'],
     ],
     faqs: [
-      ['¿Cuánto cuesta la invitación de XV años?', 'La invitación interactiva cuesta $99 MXN. En video va de $399 a $499 MXN.'],
+      ['¿Cuánto cuesta la invitación de XV años?', 'En imagen cuesta $99 MXN y la interactiva en PDF, $120 MXN. En video va de $399 a $499 MXN, y la invitación web cuesta $599 MXN.'],
       ['¿Qué necesito mandar?', 'Nombre, fecha, horarios y direcciones de misa y recepción, nombres de padres y padrinos, código de vestimenta y fotos si quieres.'],
       ['¿Cuánto tardan?', 'La interactiva suele quedar en uno o dos días; los videos tardan un poco más. Te confirmamos al pedirla.'],
     ],
@@ -851,7 +878,7 @@ const ESPECIALIDADES = [
         'Video animado: $399 MXN. Video corto con la temática de la fiesta.',
         'Historia cinemática: $499 MXN. Escenas tipo película.',
         'Protagonista 3D con canción original: $699 MXN. Tu hijo como personaje animado, con canción personalizada.',
-        '¿Solo necesitas algo sencillo? La invitación interactiva cuesta $99 MXN.',
+        '¿Solo necesitas algo sencillo? La invitación en imagen cuesta $99 MXN y la interactiva en PDF, $120 MXN.',
       ]],
       ['Qué necesitamos', [
         'Una foto clara de frente del festejado.',
@@ -860,6 +887,7 @@ const ESPECIALIDADES = [
       ]],
     ],
     demos: [
+      ['XV de Valentina: invitación web', '/demo-xv/', '/img-servicios/demo-xv.webp'],
       ['Ver ejemplos de video invitaciones', '/#/videoinvitaciones', '/img-servicios/videoinvitaciones.webp'],
     ],
     faqs: [
@@ -1100,11 +1128,12 @@ const ESPECIALIDADES = [
       ]],
     ],
     demos: [
+      ['XV de Valentina: invitación web', '/demo-xv/', '/img-servicios/demo-xv.webp'],
       ['Ver ejemplos de invitaciones', '/#/videoinvitaciones', '/img-servicios/videoinvitaciones.webp'],
     ],
     faqs: [
       ['¿Una invitación digital puede ser elegante?', 'Sí. Con buen diseño, tipografía y fotos, una invitación digital puede verse tan elegante como una impresa, y además trae mapa y confirmación.'],
-      ['¿Cuánto cuesta una invitación digital?', 'En Imagine & Stamp la invitación interactiva cuesta $99 MXN; los videos van de $399 a $699 MXN.'],
+      ['¿Cuánto cuesta una invitación digital?', 'En Imagine & Stamp la invitación en imagen cuesta $99 MXN y la interactiva en PDF, $120 MXN; los videos van de $399 a $699 MXN.'],
       ['¿Es mejor imagen, video o página?', 'La página interactiva es la más práctica porque trae botones de mapa y confirmación. El video emociona más; muchos mandan las dos.'],
     ],
   },
@@ -1722,7 +1751,7 @@ ${ESPECIALIDADES.map((s) => `- [${s.h1}](${SITE}/${s.slug}/): ${s.description}`)
 - Agenda de citas por WhatsApp: $1,450 MXN, un solo pago.
 - Tarjetas digitales: QR básica $450 MXN · Pro NFC física $650 MXN (+ envío fuera de CDMX/Edomex) · Con Agenda de Citas $1,450 MXN.
 - Apps para negocios (app web): Básico desde $1,650 MXN; Profesional con panel de administración desde $3,490 MXN; a la medida por cotización.
-- Invitación digital interactiva: $99 MXN. Video animado: $399 MXN. Historia cinemática: $499 MXN. Protagonista 3D con canción: $699 MXN.
+- Invitación en imagen: $99 MXN. Interactiva en PDF con mapa y confirmación: $120 MXN. Video animado: $399 MXN. Historia cinemática: $499 MXN. Invitación web: $599 MXN. Protagonista 3D con canción: $699 MXN.
 - Páginas web, punto de venta (POS), videos para negocios y hosting: cotización por WhatsApp según el negocio.
 
 ## Ejemplos en vivo

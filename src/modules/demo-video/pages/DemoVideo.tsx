@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Sparkles, MessageCircle, Play, Pause, Volume2, VolumeX, ShieldCheck, Zap, Camera, Award, Clock } from 'lucide-react';
 import videoMuestra from '../assets/video-muestra.mp4';
-import posterImg from '../assets/og-video-demo.jpg';
+import posterImg from '../assets/poster-video.jpg';
 
 export default function DemoVideo() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -49,12 +49,12 @@ export default function DemoVideo() {
         {/* Hero */}
         <div className="text-center my-6">
           <span className="inline-block text-xs font-extrabold tracking-wider uppercase px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-red-500 text-white shadow-lg shadow-red-500/20 mb-3">
-            🔥 DESDE $249 MXN
+            Cotización según tu negocio
           </span>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight mb-2">
             Tu Negocio en 3D <br />
             <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Estilo Pixar
+              Estilo animado 3D
             </span>
           </h1>
           <p className="text-slate-400 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
@@ -126,7 +126,7 @@ export default function DemoVideo() {
               <div>
                 <h3 className="font-bold text-white text-base">1. A partir de una foto tuya</h3>
                 <p className="text-slate-400 text-xs sm:text-sm mt-0.5 leading-relaxed">
-                  Mándanos una foto de tu rostro o cuerpo. Te transformamos en personaje 3D estilo Pixar con tu peinado, playera o uniforme de trabajo.
+                  Mándanos una foto de tu rostro o cuerpo. Te transformamos en personaje animado 3D con tu peinado, playera o uniforme de trabajo.
                 </p>
               </div>
             </div>
@@ -157,43 +157,39 @@ export default function DemoVideo() {
           </div>
         </section>
 
-        {/* Precios de Lanzamiento */}
+        {/* Duraciones */}
         <section className="mb-8">
-          <h2 className="text-xl font-black text-white mb-1 tracking-tight">Precios de Lanzamiento</h2>
-          <p className="text-slate-400 text-sm mb-4">Pago único por video terminado (sin rentas ni cargos extras):</p>
+          <h2 className="text-xl font-black text-white mb-1 tracking-tight">Duraciones</h2>
+          <p className="text-slate-400 text-sm mb-4">Elige la duración y te mandamos tu cotización por WhatsApp. Es un solo pago por video.</p>
 
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="p-4 rounded-2xl bg-[#12182b]/80 border border-white/10 text-center">
-              <span className="text-xs text-slate-300 font-semibold">14 segundos</span>
-              <div className="text-2xl sm:text-3xl font-black text-white mt-1">$249 <span className="text-xs text-slate-400 font-bold">MXN</span></div>
-              <p className="text-[11px] text-slate-400 mt-1">Ideal para 1 promo rápida</p>
+              <div className="text-2xl sm:text-3xl font-black text-white mt-1">14 <span className="text-sm text-slate-300 font-bold">segundos</span></div>
+              <p className="text-sm text-slate-300 mt-1">Ideal para 1 promo rápida</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-gradient-to-b from-indigo-950/60 to-[#12182b]/90 border border-indigo-500/50 text-center relative overflow-hidden">
               <span className="absolute top-2 right-2 text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500 text-black">
                 MÁS PEDIDO
               </span>
-              <span className="text-xs text-indigo-300 font-semibold">21 segundos</span>
-              <div className="text-2xl sm:text-3xl font-black text-white mt-1">$299 <span className="text-xs text-slate-400 font-bold">MXN</span></div>
-              <p className="text-[11px] text-indigo-200 mt-1">Promo + llamado de venta</p>
+              <div className="text-2xl sm:text-3xl font-black text-white mt-1">21 <span className="text-sm text-slate-300 font-bold">segundos</span></div>
+              <p className="text-sm text-indigo-200 mt-1">Promo + llamado de venta</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#12182b]/80 border border-white/10 text-center">
-              <span className="text-xs text-slate-300 font-semibold">28 segundos</span>
-              <div className="text-2xl sm:text-3xl font-black text-white mt-1">$349 <span className="text-xs text-slate-400 font-bold">MXN</span></div>
-              <p className="text-[11px] text-slate-400 mt-1">Explicar menú o servicios</p>
+              <div className="text-2xl sm:text-3xl font-black text-white mt-1">28 <span className="text-sm text-slate-300 font-bold">segundos</span></div>
+              <p className="text-sm text-slate-300 mt-1">Explicar menú o servicios</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#12182b]/80 border border-white/10 text-center">
-              <span className="text-xs text-slate-300 font-semibold">35 segundos</span>
-              <div className="text-2xl sm:text-3xl font-black text-white mt-1">$399 <span className="text-xs text-slate-400 font-bold">MXN</span></div>
-              <p className="text-[11px] text-slate-400 mt-1">Presentación completa</p>
+              <div className="text-2xl sm:text-3xl font-black text-white mt-1">35 <span className="text-sm text-slate-300 font-bold">segundos</span></div>
+              <p className="text-sm text-slate-300 mt-1">Presentación completa</p>
             </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-900/60 border border-dashed border-white/15">
             <h4 className="text-sm font-bold text-sky-400 mb-2 flex items-center gap-1.5">
-              <Sparkles size={16} /> Todos los paquetes incluyen:
+              <Sparkles size={16} /> Todos los videos incluyen:
             </h4>
             <ul className="text-xs sm:text-sm text-slate-300 space-y-1.5">
               <li>✅ Creación de personaje 3D personalizado</li>

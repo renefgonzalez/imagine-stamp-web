@@ -321,7 +321,7 @@ export function PlanillasCatalog() {
             </li>
           </ol>
           <p className="mt-4 text-sm text-neutral-500">
-            ¿Necesitas que te la imprimamos? Pregunta por WhatsApp: UV $490/metro · Textil $210/metro.
+            ¿Necesitas que te la imprimamos? Pregunta por WhatsApp: Textil $180 y UV $445 el pliego de 58 × 100 cm, envío aparte.
           </p>
         </motion.div>
 
