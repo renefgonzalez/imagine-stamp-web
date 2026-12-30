@@ -149,6 +149,7 @@
         <h2>Catálogo de Materias Primas</h2>
         <div class="header-actions">
           <input type="search" id="search-materiales" placeholder="Buscar descripción..." style="max-width: 250px;" />
+          <button class="btn-primary" id="btn-inventario-fisico" title="Capturar lo que tienes en bodega">Hacer inventario</button>
           <button class="btn-primary" id="btn-registrar-compra-mat" title="Registrar compra recibida de materia prima">+ Registrar Compra</button>
           <button class="btn-primary" id="btn-nueva-materia" title="Dar de alta una materia prima nueva">+ Nueva M. Prima</button>
           <button class="btn-secondary" id="btn-pedir-faltantes" title="Mandar materias primas con stock bajo (< 1 kg) a Lista de Compras">Pedir faltantes</button>
@@ -346,7 +347,7 @@
 
       <!-- SUBVIEW: RESURTIDOS -->
       <div class="subview" id="subview-resurtidos">
-        <p class="hint">Registra cuántos kg de cada producto entregaste a la máquina. Esto descuenta automáticamente las materias primas del inventario.</p>
+        <p class="hint">Registra cuántos litros (kg) de cada producto entregaste a la máquina. Cada producto empieza en 20 y puedes cambiarlo. Esto descuenta automáticamente las materias primas del inventario.</p>
         <div class="panel">
           <h3>Registrar resurtido</h3>
           <div class="form-grid">
@@ -370,7 +371,7 @@
               <thead>
                 <tr>
                   <th>Producto</th>
-                  <th class="num" style="width:140px;">Kg entregados</th>
+                  <th class="num" style="width:140px;">Litros / Kg</th>
                   <th class="num" style="width:140px;">Costo estimado</th>
                   <th style="width:80px; text-align:center;">Quitar</th>
                 </tr>

@@ -1108,6 +1108,12 @@ function renderMateriales() {
     btnPedirFaltantes.addEventListener('click', () => agregarFaltantesACompras());
   }
 
+  const btnInventario = document.getElementById('btn-inventario-fisico');
+  if (btnInventario && !btnInventario.dataset.bound) {
+    btnInventario.dataset.bound = '1';
+    btnInventario.addEventListener('click', abrirModalInventario);
+  }
+
   pintar();
 }
 
@@ -1307,6 +1313,103 @@ function agregarFaltantesACompras() {
   // Cambiar a la pestaña Compras para que quede lista para pedir por WhatsApp
   const tabCompras = document.querySelector('#tabs .tab[data-view="compras"]');
   if (tabCompras) tabCompras.click();
+}
+
+// Conteo físico: reemplaza el stock por lo que hay de verdad. No toca precios,
+// compras ni historial. El avance se guarda en este dispositivo hasta aplicarlo.
+const INVENTARIO_BORRADOR_KEY = 'catalogo_inventario_borrador';
+
+function abrirModalInventario() {
+  const modal = document.getElementById('modal');
+  const body = document.getElementById('modal-body');
+  if (!modal || !body) return;
+
+  let borrador = {};
+  try { borrador = JSON.parse(localStorage.getItem(INVENTARIO_BORRADOR_KEY) || '{}') || {}; } catch { borrador = {}; }
+  const lista = materiales.filter(m => !m.stock_infinito);
+
+  body.innerHTML = `
+    <h2 id="modal-title" style="margin-bottom: 0.35rem; padding-right: 3rem;">Hacer inventario</h2>
+    <p class="hint" style="margin-bottom: 0.75rem;">Escribe cuántos kg tienes de cada materia prima. Esa cantidad <strong>reemplaza</strong> el stock actual y las compras que registres después se suman a ella.</p>
+    <input type="search" id="inv-fis-buscar" placeholder="Buscar materia prima..." aria-label="Buscar materia prima" style="width:100%;margin-bottom:0.75rem;" />
+    <div id="inv-fis-lista" class="inventario-lista">
+      ${lista.map((m, i) => `
+        <div class="inventario-fila" data-nombre="${escapeHtml(m.descripcion.toLowerCase())}">
+          <label for="inv-fis-${i}"><strong>${escapeHtml(m.descripcion)}</strong><span>En la app: ${fmtNum(m.stock_kg)} kg</span></label>
+          <input type="number" inputmode="decimal" min="0" step="any" id="inv-fis-${i}" data-idx="${i}" placeholder="kg" value="${escapeHtml(borrador[m.descripcion] ?? '')}" />
+        </div>
+      `).join('')}
+    </div>
+    <label class="inventario-cero">
+      <input type="checkbox" id="inv-fis-ceros" /> Poner en 0 las que deje vacías (empezar desde cero)
+    </label>
+    <p class="hint" id="inv-fis-resumen" style="margin:0.6rem 0 0;"></p>
+    <p class="auth-error" id="inv-fis-error" role="alert" hidden></p>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" id="inv-fis-cancelar">Seguir después</button>
+      <button type="button" class="btn-primary" id="inv-fis-guardar">Guardar inventario</button>
+    </div>
+  `;
+
+  const inputs = [...body.querySelectorAll('[data-idx]')];
+  const cbCeros = document.getElementById('inv-fis-ceros');
+  const resumen = document.getElementById('inv-fis-resumen');
+  const errorEl = document.getElementById('inv-fis-error');
+  const btnGuardar = document.getElementById('inv-fis-guardar');
+  const avisar = msg => { errorEl.textContent = msg; errorEl.hidden = !msg; };
+
+  const actualizarResumen = () => {
+    const contadas = inputs.filter(x => x.value !== '').length;
+    const vacias = inputs.length - contadas;
+    resumen.textContent = `${contadas} contadas. ${vacias} vacías: ${cbCeros.checked ? 'quedarán en 0 kg.' : 'conservan su stock actual.'}`;
+  };
+
+  inputs.forEach(inp => inp.addEventListener('input', () => {
+    const desc = lista[Number(inp.dataset.idx)].descripcion;
+    if (inp.value === '') delete borrador[desc]; else borrador[desc] = inp.value;
+    localStorage.setItem(INVENTARIO_BORRADOR_KEY, JSON.stringify(borrador));
+    avisar('');
+    actualizarResumen();
+  }));
+  cbCeros.addEventListener('change', actualizarResumen);
+  document.getElementById('inv-fis-buscar').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    body.querySelectorAll('.inventario-fila').forEach(f => { f.hidden = !f.dataset.nombre.includes(q); });
+  });
+  document.getElementById('inv-fis-cancelar').addEventListener('click', () => { modal.hidden = true; });
+
+  btnGuardar.addEventListener('click', async () => {
+    if (inputs.some(x => !x.validity.valid)) { avisar('Hay una cantidad no válida. Usa números de 0 en adelante.'); return; }
+    const cambios = [];
+    inputs.forEach(x => {
+      if (x.value === '' && !cbCeros.checked) return;
+      cambios.push({ mat: lista[Number(x.dataset.idx)], kg: +(parseFloat(x.value) || 0).toFixed(4) });
+    });
+    if (cambios.length === 0) { avisar('Escribe al menos una cantidad.'); return; }
+    const vacias = inputs.filter(x => x.value === '').length;
+    if (cbCeros.checked && vacias > 0 && !confirm(`${vacias} materias primas sin contar quedarán en 0 kg. ¿Continuar?`)) return;
+
+    avisar('');
+    btnGuardar.disabled = true;
+    btnGuardar.textContent = 'Guardando...';
+    let error = null;
+    try {
+      ({ error } = await sb.from('materiales').upsert(cambios.map(c => materialToRow({ ...c.mat, stock_kg: c.kg }))));
+    } catch (e) { error = e; }
+    btnGuardar.disabled = false;
+    btnGuardar.textContent = 'Guardar inventario';
+    if (error) { avisar('No se guardó el inventario: ' + error.message + '. Tus cantidades siguen aquí; intenta de nuevo.'); return; }
+
+    cambios.forEach(c => { c.mat.stock_kg = c.kg; });
+    localStorage.removeItem(INVENTARIO_BORRADOR_KEY);
+    modal.hidden = true;
+    sincronizarVistasTrasCambioMaterial();
+    actualizarAvisoStock();
+    actualizarAvisoStockDirecta();
+  });
+
+  actualizarResumen();
+  modal.hidden = false;
 }
 
 function abrirModalNuevaMateria() {
@@ -2809,14 +2912,17 @@ function pintarVentas() {
 // Resurtidos
 // =============================================================
 
+const RESURT_KG_DEFAULT = 20; // cantidad habitual por producto (editable en cada fila)
 let resurtItems = []; // estado del formulario: [{producto_nombre, kg}]
 
 function initResurtidos() {
   document.getElementById('resurt-fecha').value = hoyISO();
   document.getElementById('btn-resurt-add-row').addEventListener('click', () => {
     const dispon = productosDelPuntoSeleccionado();
-    const primer = dispon[0] || productos[0]?.nombre || '';
-    resurtItems.push({ producto_nombre: primer, kg: 0 });
+    // Propone el siguiente producto que aún no está en la lista
+    const usados = new Set(resurtItems.map(it => it.producto_nombre));
+    const primer = dispon.find(n => !usados.has(n)) || dispon[0] || productos[0]?.nombre || '';
+    resurtItems.push({ producto_nombre: primer, kg: RESURT_KG_DEFAULT });
     pintarResurtItems();
   });
   document.getElementById('btn-guardar-resurtido').addEventListener('click', guardarResurtido);
@@ -2827,10 +2933,10 @@ function initResurtidos() {
   // Cuando cambia el punto seleccionado, refrescar productos disponibles
   document.getElementById('resurt-punto').addEventListener('change', filtrarSelectsResurtidoPorPunto);
 
-  // Iniciar con una fila vacía
+  // Iniciar con una fila lista con la cantidad habitual
   if (resurtItems.length === 0 && productos.length > 0) {
     const dispon = productosDelPuntoSeleccionado();
-    resurtItems.push({ producto_nombre: dispon[0] || productos[0].nombre, kg: 0 });
+    resurtItems.push({ producto_nombre: dispon[0] || productos[0].nombre, kg: RESURT_KG_DEFAULT });
   }
   pintarResurtItems();
   pintarResurtidos();
@@ -2878,9 +2984,9 @@ function pintarResurtItems() {
           </select>
         </td>
         <td class="num">
-          <input type="number" min="0" step="0.1" value="${it.kg}" oninput="resurtCambiarKg(${i}, this.value)" class="table-edit-input num" style="text-align:right; max-width:100px;" />
+          <input type="number" min="0" step="0.1" value="${it.kg}" onfocus="this.select()" oninput="resurtCambiarKg(${i}, this.value)" class="table-edit-input num" style="text-align:right; min-width:90px; max-width:100px;" />
         </td>
-        <td class="num">${fmt(costo)}</td>
+        <td class="num" id="resurt-costo-${i}">${fmt(costo)}</td>
         <td style="text-align:center;">
           <button class="btn-action btn-action-cancel" onclick="resurtQuitarFila(${i})">×</button>
         </td>
@@ -2895,8 +3001,14 @@ window.resurtCambiarProducto = function(idx, val) {
   if (resurtItems[idx]) { resurtItems[idx].producto_nombre = val; pintarResurtItems(); }
 };
 window.resurtCambiarKg = function(idx, val) {
-  const v = parseFloat(val) || 0;
-  if (resurtItems[idx]) { resurtItems[idx].kg = v; pintarResurtItems(); }
+  const it = resurtItems[idx];
+  if (!it) return;
+  it.kg = parseFloat(val) || 0;
+  // Solo se actualiza el costo: redibujar la tabla quitaría el cursor al escribir
+  const p = productos.find(x => x.nombre === it.producto_nombre);
+  const celda = document.getElementById(`resurt-costo-${idx}`);
+  if (celda) celda.textContent = fmt(p ? p.costo_kg * it.kg : 0);
+  actualizarAvisoStock();
 };
 window.resurtQuitarFila = function(idx) {
   resurtItems.splice(idx, 1);
@@ -2996,7 +3108,8 @@ function guardarResurtido() {
   saveDatos();
 
   // Reset formulario
-  resurtItems = [{ producto_nombre: productos[0]?.nombre || '', kg: 0 }];
+  // Queda vacío a propósito: con 20 por defecto, un doble clic en Guardar duplicaría el resurtido
+  resurtItems = [];
   document.getElementById('resurt-notas').value = '';
   document.getElementById('resurt-fecha').value = hoyISO();
 
@@ -3432,7 +3545,7 @@ function guardarDirecta() {
   saveDatos();
 
   directaItems = [{ producto_nombre: productos[0]?.nombre || '', kg: 0 }];
-  document.getElementById('directa-notes' || 'directa-notas').value = '';
+  document.getElementById('directa-notas').value = '';
   document.getElementById('directa-monto').value = '0.00';
   document.getElementById('directa-fecha').value = hoyISO();
   document.getElementById('directa-tipo').value = 'venta';
